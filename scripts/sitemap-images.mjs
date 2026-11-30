@@ -131,9 +131,14 @@ const PAGES = [
   { url: "/plannings/", freq: "weekly", prio: "0.8", images: [] },
   { url: "/tarifs/", freq: "monthly", prio: "0.9", images: [] },
   { url: "/partenaires/", freq: "monthly", prio: "0.6", images: [
-      img("/img/partners/kfc.jpg", "KFC — partenaire du Boxing Center Portet", "KFC, partenaire du club de boxe de Portet-sur-Garonne."),
-      img("/img/partners/o2.jpg", "O2 Portet-sur-Garonne — partenaire du club", "O2 Portet-sur-Garonne accompagne le Boxing Center."),
-      img("/img/partners/karting-muret.png", "Karting 2 Muret — partenaire du club", "Karting 2 Muret, dont le logo est peint sur la toile du ring.")] },
+      img("/img/partners/merci-a-nos-partenaires.webp", "Merci à nos partenaires — affiche du Boxing Center", "Karting 2 Muret, Agest, Tutti Pizza, ISP Nettoyage, Hôtel L’Hotan et O2 sur l’affiche publiée par le club."),
+      img("/img/partners/partenaire-karting-2-muret.webp", "Karting 2 Muret — partenaire du club", "Karting 2 Muret, dont le logo est peint sur la toile du ring."),
+      img("/img/partners/partenaire-agest.webp", "Agest — partenaire du club", "Agest, camping-cars, vans et fourgons à Muret."),
+      img("/img/partners/partenaire-tutti-pizza.webp", "Tutti Pizza — partenaire du club", "Tutti Pizza, pizzeria à Villemur-sur-Tarn."),
+      img("/img/partners/partenaire-isp-nettoyage.webp", "ISP Nettoyage — partenaire du club", "ISP Nettoyage, entreprise de nettoyage à Toulouse."),
+      img("/img/partners/partenaire-hotel-lhotan.webp", "Hôtel L’Hotan — partenaire du club", "Hôtel L’Hotan, hôtel-restaurant trois étoiles à Portet-sur-Garonne."),
+      img("/img/partners/partenaire-o2.webp", "O2 Services à la personne — partenaire du club", "L’agence O2 de Portet-sur-Garonne."),
+      img("/img/partners/partenaire-kfc.webp", "KFC — partenaire du club", "KFC, sur les tenues des boxeurs du club.")] },
   { url: "/contact/", freq: "monthly", prio: "0.7", images: [] },
   // En production, une page de contenu se range dans Google (Eddy, 19/09). Ces deux
   // pages étaient indexables mais absentes d'ici : le build effaçait l'ajout fait à la

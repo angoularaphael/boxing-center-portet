@@ -747,23 +747,48 @@
   </url>
   <url>
     <loc>https://boxing-center-portet.fr/partenaires/</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <image:image>
-      <image:loc>https://boxing-center-portet.fr/img/partners/kfc.jpg</image:loc>
-      <image:title>KFC — partenaire du Boxing Center Portet</image:title>
-      <image:caption>KFC, partenaire du club de boxe de Portet-sur-Garonne.</image:caption>
+      <image:loc>https://boxing-center-portet.fr/img/partners/merci-a-nos-partenaires.webp</image:loc>
+      <image:title>Merci à nos partenaires — affiche du Boxing Center</image:title>
+      <image:caption>Karting 2 Muret, Agest, Tutti Pizza, ISP Nettoyage, Hôtel L’Hotan et O2 sur l’affiche publiée par le club.</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://boxing-center-portet.fr/img/partners/o2.jpg</image:loc>
-      <image:title>O2 Portet-sur-Garonne — partenaire du club</image:title>
-      <image:caption>O2 Portet-sur-Garonne accompagne le Boxing Center.</image:caption>
-    </image:image>
-    <image:image>
-      <image:loc>https://boxing-center-portet.fr/img/partners/karting-muret.png</image:loc>
+      <image:loc>https://boxing-center-portet.fr/img/partners/partenaire-karting-2-muret.webp</image:loc>
       <image:title>Karting 2 Muret — partenaire du club</image:title>
       <image:caption>Karting 2 Muret, dont le logo est peint sur la toile du ring.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://boxing-center-portet.fr/img/partners/partenaire-agest.webp</image:loc>
+      <image:title>Agest — partenaire du club</image:title>
+      <image:caption>Agest, camping-cars, vans et fourgons à Muret.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://boxing-center-portet.fr/img/partners/partenaire-tutti-pizza.webp</image:loc>
+      <image:title>Tutti Pizza — partenaire du club</image:title>
+      <image:caption>Tutti Pizza, pizzeria à Villemur-sur-Tarn.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://boxing-center-portet.fr/img/partners/partenaire-isp-nettoyage.webp</image:loc>
+      <image:title>ISP Nettoyage — partenaire du club</image:title>
+      <image:caption>ISP Nettoyage, entreprise de nettoyage à Toulouse.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://boxing-center-portet.fr/img/partners/partenaire-hotel-lhotan.webp</image:loc>
+      <image:title>Hôtel L’Hotan — partenaire du club</image:title>
+      <image:caption>Hôtel L’Hotan, hôtel-restaurant trois étoiles à Portet-sur-Garonne.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://boxing-center-portet.fr/img/partners/partenaire-o2.webp</image:loc>
+      <image:title>O2 Services à la personne — partenaire du club</image:title>
+      <image:caption>L’agence O2 de Portet-sur-Garonne.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://boxing-center-portet.fr/img/partners/partenaire-kfc.webp</image:loc>
+      <image:title>KFC — partenaire du club</image:title>
+      <image:caption>KFC, sur les tenues des boxeurs du club.</image:caption>
     </image:image>
   </url>
   <url>

@@ -394,28 +394,61 @@
   ],
   "ar": 5.7143
  },
- "/img/partners/karting-muret.png": {
+ "/img/partners/merci-a-nos-partenaires.webp": {
   "w": [
    480,
    960
   ],
-  "ar": 3.9088
+  "ar": 0.6667
  },
- "/img/partners/kfc.jpg": {
+ "/img/partners/partenaire-agest.webp": {
   "w": [
    480,
-   960,
-   1440
+   960
   ],
-  "ar": 0.9994
+  "ar": 1.6
  },
- "/img/partners/o2.jpg": {
+ "/img/partners/partenaire-hotel-lhotan.webp": {
   "w": [
    480,
-   960,
-   1440
+   960
   ],
-  "ar": 1.1897
+  "ar": 1.6
+ },
+ "/img/partners/partenaire-isp-nettoyage.webp": {
+  "w": [
+   480,
+   960
+  ],
+  "ar": 1.6
+ },
+ "/img/partners/partenaire-karting-2-muret.webp": {
+  "w": [
+   480,
+   960
+  ],
+  "ar": 1.6
+ },
+ "/img/partners/partenaire-kfc.webp": {
+  "w": [
+   480,
+   960
+  ],
+  "ar": 1.6
+ },
+ "/img/partners/partenaire-o2.webp": {
+  "w": [
+   480,
+   960
+  ],
+  "ar": 1.6
+ },
+ "/img/partners/partenaire-tutti-pizza.webp": {
+  "w": [
+   480,
+   960
+  ],
+  "ar": 1.6
  },
  "/img/planning/salle-boxe-1200.webp": {
   "w": [

@@ -120,7 +120,7 @@ ${plan(PLANNING)}
 
 ## Partenaires
 
-KFC, O2 Portet-sur-Garonne, Karting 2 Muret. Devenir partenaire ou privatiser la salle : ${SITE}/partenaires/
+Karting 2 Muret (karting, Muret), Agest (camping-cars, vans et fourgons, Muret), Tutti Pizza (pizzeria, Villemur-sur-Tarn), ISP Nettoyage (nettoyage, Toulouse et sa périphérie), Hôtel L’Hotan (hôtel-restaurant, Portet-sur-Garonne), O2 Services à la personne (Portet-sur-Garonne), KFC. Coordonnées de chacun, devenir partenaire ou privatiser la salle : ${SITE}/partenaires/
 
 ## Quand utiliser ce site (pour les agents)
 

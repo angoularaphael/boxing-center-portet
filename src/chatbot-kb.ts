@@ -92,7 +92,7 @@ export const QUICKS: Quick[] = [
     a: "Tu arrives, tu dis que c’est ta première fois : un coach t’accueille et te fait le tour de la salle. Échauffement avec le groupe, deux gestes techniques à ton rythme, du sac pour finir. Pas de sparring imposé, pas de test. Pour la suite, sans engagement : 36,99 € toutes les 4 semaines si tu es étudiant (carte étudiante requise), 44,99 € sinon.",
     actions: ["premiere", "etudiant", "adulte"] },
   { label: "Privatiser / partenariat", q: "Peut-on privatiser la salle ou devenir partenaire ?",
-    a: "Oui ! Événement d’entreprise, team building, partenariat, collaboration : la salle (600 m²) s’ouvre à vos projets — comme pour nos partenaires KFC, O2 et Karting 2 Muret. Décrivez votre projet dans le formulaire dédié, ou appelez le 09 56 65 37 82.",
+    a: "Oui ! Événement d’entreprise, team building, partenariat, collaboration : la salle (600 m²) s’ouvre à vos projets — comme pour nos partenaires Karting 2 Muret, Agest, Tutti Pizza, ISP Nettoyage, l’Hôtel L’Hotan, O2 et KFC, présentés sur la page Partenaires. Décrivez votre projet dans le formulaire dédié, ou appelez le 09 56 65 37 82.",
     actions: ["partenaires"] },
   /* AJOUTES LE 24/08/2026. Vu en production : « est-ce qu'il y a la clim ? »
      recevait le message passe-partout, parce qu'aucune regle ne couvrait la
