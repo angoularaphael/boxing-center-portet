@@ -27,6 +27,7 @@
 import { TARIFS } from "./data";
 import { prixLu } from "./prix.mjs";
 import { TROPHEE, tropheeActif, compteTrophee } from "./trophee.mjs";
+import { offreNoel, OFFRES_NOEL, lienNoel } from "./noel.mjs";
 
 type Tarif = { name?: string; price?: string; href?: string };
 
@@ -94,15 +95,51 @@ export function mountPiege(): void {
      .map((o) => ({ ...o, lu: `Abonnement ${o.l.toLowerCase()}, ${prixLu(o.t!.price)} toutes les 4 semaines${o.fin}` }));
     if (offres.length !== 2) return;
 
-    el.className = "plaque";
-    el.innerHTML = offres.map(({ t, l, lu }) => `
+    const faceOr = offres.map(({ t, l, lu }) => `
       <a class="plaque__o" href="${t!.href}" target="_blank" rel="noopener" aria-label="${lu}" title="${lu}">
         <span class="plaque__l" aria-hidden="true">${l}</span>
         <span class="plaque__p" aria-hidden="true">${grave(String(t!.price))}</span>
-      </a>`).join("") + `
+      </a>`).join("");
+    if (offreNoel()) {
+      /* NOËL (src/noel.mjs) : le talon a deux faces. La face de nuit porte
+         les deux offres de Noël, la face d'or l'étudiant et l'adulte, qui
+         restent juste après. Le reflet retourne la plaque (voir plus bas). */
+      const faceNuit = OFFRES_NOEL.map((o) => {
+        const lu = `Offre de Noël : ${o.duree} à ${o.prix} € au lieu de ${o.barre} €, badge et frais d’inscription inclus, jusqu’au 31 décembre`;
+        return `
+      <a class="plaque__o" href="${lienNoel("piege", "plaque-" + o.cle)}" target="_blank" rel="noopener" aria-label="${lu}" title="${lu}">
+        <span class="plaque__l" aria-hidden="true">Noël · ${o.duree}</span>
+        <span class="plaque__p" aria-hidden="true">${o.prix}<i>€</i></span>
+      </a>`;
+      }).join("");
+      el.className = "plaque plaque--noel";
+      el.dataset.face = "nuit";
+      el.innerHTML = `<span class="bn-face bn-face--nuit">${faceNuit}</span><span class="bn-face bn-face--or" inert>${faceOr}</span>
       <span class="plaque__reflet" aria-hidden="true"></span>`;
+    } else {
+      el.className = "plaque";
+      el.innerHTML = faceOr + `
+      <span class="plaque__reflet" aria-hidden="true"></span>`;
+    }
   }
   document.body.appendChild(el);
+
+  /* LE REFLET RETOURNE LA PLAQUE (Noël seulement) : à mi-passage de la
+     lumière, la face change — la nuit tient deux passages, l'or un. Le
+     survol ou le focus arrêtent la plaque sur la face qu'on regarde. Le
+     soir du 31, elle redevient d'elle-même la plaque d'or. */
+  let passages = 0;
+  const retourner = () => {
+    if (!el.classList.contains("plaque--noel") || el.matches(":hover, :focus-within")) return;
+    passages++;
+    const nuit = el.dataset.face === "nuit";
+    if (nuit ? passages < 2 : passages < 1) return;
+    passages = 0;
+    el.dataset.face = nuit ? "or" : "nuit";
+    el.querySelector(".bn-face--nuit")?.toggleAttribute("inert", nuit);
+    el.querySelector(".bn-face--or")?.toggleAttribute("inert", !nuit);
+  };
+  document.addEventListener("bcp:noel-fini", () => { el.remove(); mountPiege(); }, { once: true });
 
   /* Le reflet : un passage lent, espacé. Souvent, ça devient un clignotant
      qu'on apprend à ignorer ; rarement, ça reste un signal. */
@@ -111,6 +148,7 @@ export function mountPiege(): void {
   const brille = () => {
     if (document.hidden || !el.classList.contains("is-in")) return;
     el.classList.add("brille");
+    window.setTimeout(retourner, 650);
     window.setTimeout(() => el.classList.remove("brille"), 1300);
   };
   if (!reduit) minuteur = window.setInterval(brille, 7000);

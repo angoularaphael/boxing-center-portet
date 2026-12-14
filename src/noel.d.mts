@@ -1,0 +1,17 @@
+export const NOEL_FIN: string;
+export const offreNoel: (t?: number) => boolean;
+export const BOUTON_NOEL: string;
+export const INCLUS: string;
+export const PAIEMENT: string;
+export const lienNoel: (support: string, contenu?: string) => string;
+export type OffreNoel = { cle: string; duree: string; prix: number; barre: number; serie: string; eco: string };
+export const OFFRES_NOEL: OffreNoel[];
+export const prixNoel: (o: OffreNoel) => string;
+export const joursRestants: (t?: number) => number;
+export const compteNoel: (t?: number) => { court: string; long: string };
+export const teteNoel: () => string;
+export const bandeNoel: () => string;
+export const billetNoel: (ou: string, opts?: { support?: string; txt?: string; affiche?: boolean; compact?: boolean }) => string;
+export const jsonLdNoel: () => string;
+export const navNoel: (ou: "barre" | "menu" | "pied") => string;
+export const REPONSE_NOEL: string;

@@ -10,6 +10,7 @@
  */
 import { submitLead, askAi } from "./api";
 import { QUICKS, fallbackAnswer, ACTIONS, sansUtm, clesDuMoment, type ActionDef } from "../chatbot-kb";
+import { offreNoel, REPONSE_NOEL } from "../noel.mjs";
 import { tropheeActif, compteTrophee, REPONSE_TROPHEE } from "../trophee.mjs";
 import { BOXING_CENTER_SALLES } from "../data";
 import "./chatbot.css";
@@ -184,7 +185,7 @@ export function initChatbot() {
                 const href = withPrefill(a.href || "");
                 const ext = /^https?:/i.test(href);
                 const tel = href.startsWith("tel:");
-                return `<a class="bcp-chat__action${ext ? " bcp-chat__action--ext" : ""}" href="${escapeAttr(href)}"${
+                return `<a class="bcp-chat__action${ext ? " bcp-chat__action--ext" : ""}${a.variant === "noel" ? " bcp-chat__action--noel" : ""}" href="${escapeAttr(href)}"${
                   ext ? ` target="_blank" rel="noopener"` : tel ? "" : ` data-nav`
                 }><span>${escapeHtml(a.label)}</span>${ext ? `<svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3 9 9 3M4.5 3H9v4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>` : ""}</a>`;
               })
@@ -217,9 +218,11 @@ export function initChatbot() {
   function showChips() {
     /* Jusqu'au gala, la première puce (les deux offres) cède sa place au Trophy. */
     const trophee = tropheeActif();
+    /* Jusqu'au 31/12, la puce de Noël passe devant les autres (src/noel.mjs). */
+    const noel = !trophee && offreNoel();
     const qs = (trophee
       ? `<button type="button" class="bcp-chip--trophee" data-trophee>Boxing Trophy <i>19</i> · ${compteTrophee() === "Ce soir" ? "ce soir" : "13 nov."}</button>`
-      : "") + (trophee ? QUICKS.slice(1, 5) : QUICKS.slice(0, 5))
+      : noel ? `<button type="button" class="bcp-chip--noel" data-noel>Offres de Noël · 149€ / 99€</button>` : "") + (trophee ? QUICKS.slice(1, 5) : noel ? QUICKS.slice(0, 4) : QUICKS.slice(0, 5))
       .map((f) => `<button type="button" data-q="${escapeAttr(f.q)}">${escapeHtml(f.label)}</button>`)
       .join("");
     const callback = `<button type="button" class="bcp-chat__suggestion--escalation" data-callback>📞 Être rappelé</button>`;
@@ -438,6 +441,16 @@ export function initChatbot() {
   suggestionsEl.addEventListener("click", async (e) => {
     const target = e.target as HTMLElement;
     if (target.closest("button[data-callback]")) { await startCallback(); return; }
+    if (target.closest("button[data-noel]")) {
+      /* Réponse posée ici, comme celle du gala : un prix et une date de fin ne s'improvisent pas. */
+      const q = "C’est quoi les offres de Noël ?";
+      userSay(q);
+      hideChips();
+      aiHistory.push({ role: "user", content: q }, { role: "assistant", content: REPONSE_NOEL });
+      await botSay(REPONSE_NOEL, 600, resolveActions(["noel", "etudiant", "adulte"]));
+      showChips();
+      return;
+    }
     if (target.closest("button[data-trophee]")) {
       /* Réponse posée ici, pas demandée à l'IA : la date, l'heure et le prix
          d'un gala ne s'improvisent pas. L'IA garde le fil pour la suite. */

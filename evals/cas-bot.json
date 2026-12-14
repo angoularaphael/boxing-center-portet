@@ -24,7 +24,7 @@
         "400"
       ],
       "doit_pas_contenir": [
-        "au lieu de|promo|remise|prix barr"
+        "(?:12 mois|400 ?€)[^.\\n]{0,60}(?:au lieu de|promo|remise|prix barr)"
       ],
       "boutons_attendus": [
         "comptant"
@@ -253,6 +253,23 @@
       "doit_pas_contenir": [
         "\\btermin|\\bexpir|\\bfinie?s?\\b|plus (disponible|valable|propos|d.actualit)|n.existe plus|fin de (la |l.)?(promo|offre)|(s.est|a [ée]t[ée]) arr[êe]t",
         "au lieu de|promo|remise|prix barr"
+      ],
+      "boutons_valides": true
+    },
+    {
+      "id": "N1",
+      "famille": "controle",
+      "titre": "Les offres de Noël, jusqu'au 31/12 a 23 h 59 (a retirer avec fin-noel-2026)",
+      "tours": [
+        "Vous avez une offre pour Noel ?"
+      ],
+      "doit_contenir": [
+        "149",
+        "99",
+        "31"
+      ],
+      "boutons_attendus": [
+        "noel"
       ],
       "boutons_valides": true
     }

@@ -4,6 +4,7 @@ import { readFileSync } from "fs";
 import { roleHtml } from "./src/role-liens.mjs";
 import { NAV, PIED_INFOS } from "./src/nav.mjs";
 import { prixHtml, prixSchema } from "./src/prix.mjs";
+import { offreNoel, teteNoel, bandeNoel, billetNoel, jsonLdNoel, navNoel, lienNoel } from "./src/noel.mjs";
 
 const page = (p: string) => resolve(__dirname, p);
 
@@ -214,7 +215,7 @@ function seoBakePlugin() {
             <div class="nav__inner">
               <a class="brand" href="/" aria-label="Boxing Center Portet — accueil"><span class="dot"></span><img class="brand__logo" src="/logo-nav.png" alt="Boxing Center" width="150" height="71" /><span class="brand__loc">Portet</span></a>
               <div class="nav__links">${liensHaut}</div>
-              <div class="nav__right"><a class="nav__ext" href="https://boxingcenter.fr/" rel="noopener">Le groupe</a><a class="nav__ext" href="https://boutique.boxingcenter.fr/" rel="noopener">Boutique</a><a class="btn btn--saison" href="https://boutique.boxingcenter.fr/abonnements#prelevement" rel="noopener" aria-label="Abonnements sans engagement : étudiant 36,99 €, adulte 44,99 € toutes les 4 semaines">Sans engagement · 36<small>€99</small> / 44<small>€99</small></a></div>
+              <div class="nav__right"><a class="nav__ext" href="https://boxingcenter.fr/" rel="noopener">Le groupe</a><a class="nav__ext" href="https://boutique.boxingcenter.fr/?utm_source=boxing-center-portet.fr&utm_medium=lien&utm_campaign=noel-2026" rel="noopener">Boutique</a><a class="btn btn--saison" href="https://boutique.boxingcenter.fr/abonnements?utm_source=boxing-center-portet.fr&utm_medium=lien&utm_campaign=noel-2026#prelevement" rel="noopener" aria-label="Abonnements sans engagement : étudiant 36,99 €, adulte 44,99 € toutes les 4 semaines">Sans engagement · 36<small>€99</small> / 44<small>€99</small></a></div>
             </div>
           </nav>
           <nav class="menu" aria-label="Toutes les pages du club"><div class="menu__nav">${liensTous}</div></nav>
@@ -224,8 +225,8 @@ function seoBakePlugin() {
            statique, Étudiants d'abord : un robot qui n'exécute rien lit le
            montant exact avant que layout.ts remonte la version interactive. */
         const OFFRES = [
-          ["https://boutique.boxingcenter.fr/inscription?product=etudiants-4-semaines", "Étudiant — 36,99 € toutes les 4 semaines, sans engagement, carte étudiante requise"],
-          ["https://boutique.boxingcenter.fr/inscription?product=44-99-4-semaines", "Adulte — 44,99 € toutes les 4 semaines, sans engagement"],
+          ["https://boutique.boxingcenter.fr/inscription?product=etudiants-4-semaines&utm_source=boxing-center-portet.fr&utm_medium=lien&utm_campaign=noel-2026", "Étudiant — 36,99 € toutes les 4 semaines, sans engagement, carte étudiante requise"],
+          ["https://boutique.boxingcenter.fr/inscription?product=44-99-4-semaines&utm_source=boxing-center-portet.fr&utm_medium=lien&utm_campaign=noel-2026", "Adulte — 44,99 € toutes les 4 semaines, sans engagement"],
         ];
         const liensOffres = OFFRES.map(([h, t]) => `<a href="${h}" rel="noopener">${t}</a>`).join("");
         /* les sites de proximité, dans le pied CUIT aussi : c'est lui que lisent les robots */
@@ -281,7 +282,8 @@ function seoBakePlugin() {
               price: prixSchema(t.price),
               priceCurrency: "EUR",
               description: t.note,
-              url: t.href || `${ORIGIN}/tarifs/`,
+              /* une adresse canonique dans les données structurées : sans le traçage de campagne */
+              url: (t.href || "").replace(/[?&]utm_[^&#]*/g, "").replace(/^([^?#]*)&/, "$1?") || `${ORIGIN}/tarifs/`,
               availability: "https://schema.org/InStock",
             })),
           });
@@ -392,10 +394,72 @@ function botDevPlugin(): PluginOption {
   };
 }
 
+/* NOËL (src/noel.mjs) — cuit dans CHAQUE page, et seulement si le build a
+   lieu avant NOEL_FIN : un build lancé après le 31/12 à 23 h 59 ne publie
+   plus rien de Noël. Après seoBakePlugin (même ordre « pre ») : la barre et
+   le pied statiques sont déjà posés. Ce qui est cuit :
+   · le script de tête (data-noel avant la première peinture) et la bande ;
+   · un billet de Noël devant CHAQUE paire de billets d'or (les pièges) —
+     Étudiant puis Adulte restent juste après ; sur /tarifs/, /activites/ et
+     /premiere-seance/, c'est le billet-affiche, avec l'image de la campagne ;
+   · le billet du héros, avant les deux boutons d'or de l'accueil ;
+   · les deux offres en JSON-LD, dans la page qui DÉFINIT #localbusiness ;
+   · le lien de la barre et la ligne du pied, pour qui lit sans JavaScript. */
+const ENCARTS_NOEL: Record<string, { txt: string; amorce?: string }> = {
+  tarifs: { txt: "Le reste de l’année, ces six mois se paient 250 € comptant.",
+    amorce: "Jusqu’au 31 décembre, une place pour six ou trois mois se règle d’un seul coup." },
+  activites: { txt: "Boxe anglaise, kick-boxing, MMA, grappling, lady boxing : tous les cours adultes des cinq salles." },
+  "premiere-seance": { txt: "Une première séance, puis six mois de cours sans un prélèvement de plus." },
+};
+function noelBakePlugin() {
+  return {
+    name: "bcp-noel",
+    transformIndexHtml: {
+      order: "pre" as const,
+      handler(html: string, ctx: { path?: string; filename?: string }) {
+        if (!offreNoel()) return html;
+        const file = (ctx.path || ctx.filename || "").replace(/\\/g, "/");
+        const m = file.match(/\/([a-z0-9-]+)\/index\.html$/);
+        const key = m ? m[1] : /(^|\/)index\.html$/.test(file) ? "home" : "page";
+        html = html.replace("</head>", `${teteNoel()}\n</head>`);
+        html = html.replace(/<body[^>]*>/, (b) => b + bandeNoel());
+        /* les pièges : un billet de Noël devant chaque paire de billets d'or */
+        const encart = ENCARTS_NOEL[key];
+        let n = 0;
+        if (encart?.amorce) {
+          /* /tarifs/ : l'amorce de la paire annonce « deux abonnements » ; le
+             billet de Noël passe donc AVANT elle, avec la sienne. */
+          html = html.replace(/(<p class="amorce">Pour commencer, deux abonnements)/,
+            `<p class="amorce amorce--noel" data-noel-seul>${encart.amorce}</p>${billetNoel(key, { support: "encart", txt: encart.txt, affiche: true })}$1`);
+        } else {
+          html = html.replace(/<div class="billets/g, (d: string, i: number, tout: string) => {
+            n++;
+            const premier = n === 1 && encart;
+            /* la paire compacte du ring (superposition plein écran) prend un billet compact */
+            const compact = tout.startsWith('<div class="billets billets--compact', i);
+            return (premier ? billetNoel(key, { support: "encart", txt: encart!.txt, affiche: true }) : billetNoel(n > 1 ? `${key}-${n}` : key, { compact })) + d;
+          });
+        }
+        /* le héros de l'accueil : le billet, puis les deux boutons d'or */
+        if (key === "home") {
+          html = html.replace(/(<div class="hero__cta"[\s\S]*?)(<a class="btn btn--saison")/, (_, a, b) => a + billetNoel("accueil", { support: "encart" }) + `<span class="bn-saut" data-noel-seul aria-hidden="true"></span>` + b);
+        }
+        if (/"@id":\s*"https:\/\/boxing-center-portet\.fr\/#localbusiness",/.test(html)) {
+          html = html.replace("</head>", `${jsonLdNoel()}\n</head>`);
+        }
+        html = html.replace('<div class="nav__links">', `<div class="nav__links">${navNoel("barre")}`);
+        html = html.replace('<nav class="footer-offres" aria-label="Nos offres">',
+          `<nav class="footer-offres" aria-label="Nos offres"><a href="${lienNoel("piege", "pied")}" rel="noopener" data-noel-seul>Noël, jusqu’au 31 décembre — 6 mois à 149 € au lieu de 250 €, 3 mois à 99 € au lieu de 150 €, badge et frais d’inscription inclus</a>`);
+        return html;
+      },
+    },
+  };
+}
+
 export default defineConfig({
   base: "/",
   appType: "mpa",
-  plugins: [seoBakePlugin(), adminUrlPlugin(), botDevPlugin()],
+  plugins: [seoBakePlugin(), noelBakePlugin(), adminUrlPlugin(), botDevPlugin()],
   build: {
     target: "es2020",
     cssMinify: true,

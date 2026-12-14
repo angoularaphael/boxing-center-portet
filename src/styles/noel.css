@@ -1,0 +1,314 @@
+/* =====================================================================
+   NOËL À PORTET (src/noel.mjs) — le billet, dans la matière de la nuit.
+
+   Portet vend avec un objet : le billet d'or, bord déchiré à gauche,
+   talon perforé, numéro de série (main.css, « LE BILLET »). Noël ne pose
+   pas de bannière à côté : il imprime un autre billet. Même silhouette,
+   même masque, mêmes encoches ; la matière devient celle de « La nuit des
+   braises » (le design de saison de Portet) : le bleu de nuit du ring,
+   l'or en feuille, une étoile à quatre branches — celle qui doit se lever
+   au-dessus de « BOXING » — et un seul rouge : le tampon de contrôle qui
+   compte les jours, comme sur un vrai billet composté.
+
+   Tout ce qui ne vit que jusqu'au 31/12 porte [data-noel-seul] : après
+   l'heure, html[data-noel-fini] l'efface sans déploiement.
+   ===================================================================== */
+:root {
+  --bn-or: #f2b24a;
+  --bn-or-hi: #ffe2a0;
+  --bn-encre: #f6ead2;          /* l'encre crème du billet de nuit */
+  --bn-nuit: #0a1020;
+  --bn-nuit-2: #13203c;
+  --bn-rouge: #e8001c;
+  --bn-h: 0px;
+}
+html[data-noel-fini] [data-noel-seul] { display: none !important; }
+
+/* L'étoile : quatre branches, comme celle de « La nuit des braises ». */
+.bn-etoile { display: inline-block; flex: none; width: .9em; height: .9em; vertical-align: -.08em; margin-right: .45em;
+  background: linear-gradient(160deg, var(--bn-or-hi), var(--bn-or) 55%, #c98a2a);
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  animation: bnScintille 3.8s var(--ease-io) infinite; }
+@keyframes bnScintille { 0%, 100% { transform: scale(1) rotate(0); } 50% { transform: scale(.78) rotate(45deg); } }
+@media (prefers-reduced-motion: reduce) { .bn-etoile { animation: none; } }
+
+/* ============================ LA BANDE ============================
+   Une ligne au-dessus de la barre, bordée d'une perforation : la bande
+   qu'on détache d'un carnet de billets. Sa hauteur est réservée AVANT la
+   première peinture (data-noel est posé par le script de tête) : la page
+   ne saute pas. Elle se retire avec la barre quand on descend, et revient
+   avec elle. Sans JavaScript, elle reste simplement en tête de page. */
+.bn-bande { display: flex; align-items: center; gap: .4rem; min-height: 38px; padding-inline: var(--gutter) .25rem;
+  background: linear-gradient(90deg, var(--bn-nuit), var(--bn-nuit-2) 50%, var(--bn-nuit));
+  color: var(--bn-encre); font: 500 .84rem/1.2 var(--font-body); position: relative; z-index: 81; }
+.bn-bande::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+  background: repeating-linear-gradient(90deg, rgba(242,178,74,.55) 0 6px, transparent 6px 11px); }
+html[data-noel] { --bn-h: 38px; }
+html[data-noel][data-noel-clos] { --bn-h: 0px; }
+html[data-noel] .bn-bande { position: fixed; inset: 0 0 auto 0; height: var(--bn-h);
+  transition: transform var(--t-med) var(--ease-out); }
+html[data-noel-clos] .bn-bande { display: none; }
+html[data-noel] body { padding-top: var(--bn-h); }
+html[data-noel] .nav { top: var(--bn-h); }
+html[data-noel] .nav.hidden { transform: translateY(calc(-100% - var(--bn-h))); }
+html[data-noel]:has(.nav.hidden) .bn-bande { transform: translateY(-100%); }
+/* le hero garde sa pleine hauteur sous la bande : le mot-symbole 3D se cale
+   dans son canevas, et 38 px de moins lui coûtaient autant de taille */
+.bn-bande__lien { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: .55rem;
+  color: inherit; text-decoration: none; justify-content: center; white-space: nowrap; overflow: hidden; }
+.bn-bande__lien b { font-weight: 700; color: var(--bn-or); }
+.bn-bande__lien s { color: rgba(246,234,210,.62); text-decoration-thickness: 1.5px; margin-left: .15em; }
+.bn-bande__long, .bn-bande__court { overflow: hidden; text-overflow: ellipsis; }
+.bn-bande__court { display: none; }
+.bn-bande__j { flex: none; font: 700 .68rem/1 var(--font-mono); letter-spacing: .08em; color: #fff;
+  background: var(--bn-rouge); padding: .3rem .45rem; border-radius: 3px; transform: rotate(-3deg); }
+.bn-bande__go { flex: none; color: var(--bn-or); transition: transform .25s var(--ease-out); }
+.bn-bande__lien:hover .bn-bande__go { transform: translateX(4px); }
+.bn-bande__lien:hover .bn-bande__long, .bn-bande__lien:hover .bn-bande__court { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(242,178,74,.6); }
+.bn-bande__lien:focus-visible { outline: 2px solid var(--bn-or); outline-offset: -3px; }
+.bn-bande__x { flex: none; width: 44px; height: 38px; display: grid; place-items: center; color: rgba(246,234,210,.7);
+  font-size: .85rem; border-radius: 6px; }
+.bn-bande__x:hover { color: #fff; background: rgba(255,255,255,.06); }
+.bn-bande__x:focus-visible { outline: 2px solid var(--bn-or); outline-offset: -4px; }
+@media (max-width: 760px) {
+  .bn-bande { padding-left: 14px; font-size: .8rem; }
+  .bn-bande__long { display: none; }
+  .bn-bande__court { display: inline; }
+  .bn-bande__lien { justify-content: flex-start; }
+}
+
+/* ======================= LE BILLET DE NOËL =======================
+   La règle .billet de main.css donne la silhouette (masque déchiré,
+   grille corps + talon, encoches). Ici : la matière, et les deux prix. */
+.billet.billet--noel {
+  flex: 0 0 100%; max-width: 980px; color: var(--bn-encre);
+  background:
+    radial-gradient(90% 120% at 92% 0%, rgba(242,178,74,.16) 0%, transparent 55%),
+    radial-gradient(70% 90% at 8% 100%, rgba(232,0,28,.10) 0%, transparent 60%),
+    linear-gradient(160deg, #16264a 0%, var(--bn-nuit-2) 42%, var(--bn-nuit) 100%);
+  box-shadow:
+    0 0 0 1px rgba(242,178,74,.55) inset,
+    0 1px 0 rgba(255,226,160,.35) inset,
+    0 10px 34px rgba(5,9,20,.55),
+    0 0 60px rgba(242,178,74,.14);
+}
+.billet.billet--noel:hover { filter: brightness(1.08);
+  box-shadow: 0 0 0 1px rgba(255,226,160,.75) inset, 0 1px 0 rgba(255,226,160,.45) inset,
+    0 14px 42px rgba(5,9,20,.6), 0 0 90px rgba(242,178,74,.24); }
+.billet.billet--noel:focus-visible { outline: 3px solid var(--bn-or); outline-offset: 3px; }
+/* « Noël » en casse normale : en capitales mono de 10 px, le tréma disparaît */
+.billet--noel .billet__sur { text-transform: none; letter-spacing: .06em; font-size: .74rem; opacity: 1;
+  color: var(--bn-or); display: flex; align-items: center; }
+.bn-offres { display: flex; flex-wrap: wrap; gap: .3rem clamp(1.4rem, 4vw, 2.8rem); margin: .55rem 0 .35rem; }
+.bn-offre { display: grid; gap: .1rem; }
+.bn-offre__d { font: 700 .7rem/1 var(--font-mono); letter-spacing: .16em; text-transform: uppercase; color: rgba(246,234,210,.72); }
+.bn-prix__vu { display: flex; align-items: flex-start; gap: .04em; line-height: .84; }
+.bn-prix b { font-family: var(--font-display); font-weight: 600; font-size: clamp(2.9rem, 9vw, 4.4rem); letter-spacing: -.03em;
+  background: linear-gradient(175deg, var(--bn-or-hi) 0%, var(--bn-or) 55%, #c98a2a 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent; }
+.bn-prix i { font-style: normal; font-family: var(--font-display); font-size: clamp(1rem, 3vw, 1.5rem); margin-top: .28em; color: var(--bn-or); }
+.bn-prix s { align-self: flex-end; margin: 0 0 .2em .45em; font: 600 clamp(.85rem, 2.4vw, 1rem)/1 var(--font-body);
+  color: rgba(246,234,210,.6); text-decoration-thickness: 1.5px; }
+.billet--noel .billet__cond { color: var(--bn-encre); opacity: .82; }
+.billet--noel .billet__txt { color: var(--bn-encre); opacity: .82; }
+.billet--noel .billet__talon { border-color: rgba(242,178,74,.45); display: grid; justify-items: end; align-content: center; gap: .55rem; }
+.billet--noel .billet__go { margin: 0; padding: .78rem 1.05rem; border-radius: 999px; min-height: 44px;
+  background: linear-gradient(135deg, #ffd968, #f2b24a 55%, #d9a441); color: #17110a;
+  font: 700 .8rem/1.15 var(--font-body); letter-spacing: .02em; white-space: normal; text-align: left;
+  box-shadow: 0 0 0 1px rgba(255,232,160,.6) inset, 0 6px 20px rgba(242,178,74,.28); }
+.billet--noel .billet__serie { color: var(--bn-encre); opacity: .45; }
+/* les mentions du talon, comme sur les billets d'or */
+.bn-mentions { display: grid; justify-items: end; gap: .3rem; color: var(--bn-encre); }
+.billet--noel .billet__mention { opacity: .7; }
+/* le billet-affiche : les deux prix sur une ligne malgré l'image */
+.billet--affiche .bn-offres { flex-wrap: nowrap; gap: .3rem 2rem; }
+.billet--affiche .bn-prix b { font-size: clamp(2.4rem, 4.6vw, 3.5rem); }
+/* le tampon de contrôle : le seul rouge, et il compte les jours */
+.bn-tampon { justify-self: end; font: 700 .7rem/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase;
+  color: #fff; background: var(--bn-rouge); padding: .38rem .55rem; border-radius: 3px; transform: rotate(-4deg);
+  box-shadow: 0 0 0 2px rgba(232,0,28,.25); }
+.billets + .billet--noel, .billet--noel + .billets { margin-top: 1rem; }
+@media (max-width: 720px) {
+  .billet--noel .billet__talon { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem .8rem; }
+  .billet--noel .billet__go { order: 3; flex: 1 1 100%; justify-content: center; text-align: center; }
+  .billet--noel .billet__serie { order: 2; }
+  .bn-tampon { order: 1; }
+  .bn-mentions { display: none; }
+}
+
+/* LE BILLET DANS LE HÉROS — sous l'accroche, avant les deux boutons
+   d'or : ils restent juste après lui, côte à côte. */
+.hero__cta .billet--noel { margin: 0 0 .15rem; max-width: 720px; text-align: left; }
+.hero__cta .billet--noel .billet__corps { padding-block: .95rem; }
+/* la rupture de ligne : le billet seul sur la sienne, les deux boutons d'or dessous
+   (flex-basis 100 % ne suffit pas quand max-width le ramène à 720 px) */
+.hero__cta .bn-saut { flex: 0 0 100%; height: 0; }
+.hero__cta .bn-offres { flex-wrap: nowrap; }
+.hero__cta .bn-prix b { font-size: clamp(2.4rem, 4vw, 3.3rem); }
+/* SUR TÉLÉPHONE, LE HÉROS GARDE SON MOT-SYMBOLE. hero.ts loge « BOXING
+   CENTER PORTET » entre la barre et l'accroche : chaque pixel du bloc
+   d'appel le rétrécit. Le billet du héros se fait donc talon court — une
+   ligne de titre (le tampon y monte), les deux prix, ce qui est compris en
+   une ligne, le bouton —, les deux boutons d'or passent côte à côte, et
+   « Découvrir les disciplines » redevient un lien. Mesuré à 390 × 844. */
+@media (max-width: 760px) {
+  html[data-noel] .hero__cta { gap: .5rem; }
+  html[data-noel] .hero__cta .btn--saison { flex: 1 1 calc(50% - .3rem); min-width: 0; padding-inline: .6rem; font-size: .86rem; min-height: 46px; }
+  html[data-noel] .hero__cta .btn--ghost { flex: 1 1 100%; min-height: 36px; padding: .2rem 0; border: 0; background: none;
+    font-weight: 600; font-size: .9rem; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(238,241,246,.35); }
+  .hero__cta .billet--noel { grid-template-columns: 1fr; --dent: 9px; }
+  .hero__cta .billet--noel .billet__corps { padding: .5rem .85rem .35rem 1.1rem; gap: 0; }
+  .hero__cta .billet--noel .billet__sur { font-size: .68rem; letter-spacing: .03em; }
+  .hero__cta .bn-offre { grid-auto-flow: column; align-items: end; gap: .4rem; }
+  .hero__cta .bn-offres { margin: .2rem 0 .1rem; gap: .1rem 1.1rem; flex-wrap: nowrap; }
+  .hero__cta .bn-offre__d { font-size: .6rem; writing-mode: vertical-rl; transform: rotate(180deg); letter-spacing: .08em; line-height: 1; padding-bottom: .1rem; }
+  .hero__cta .bn-prix b { font-size: 2.2rem; }
+  .hero__cta .bn-prix s { font-size: .8rem; }
+  .hero__cta .billet--noel .billet__cond { text-transform: none; letter-spacing: .02em; font-size: .72rem; }
+  .hero__cta .billet--noel .billet__talon { padding: .45rem .85rem .55rem 1.1rem; }
+  .hero__cta .billet--noel .billet__serie { display: none; }
+  .hero__cta .billet--noel .billet__talon { flex-wrap: nowrap; gap: .6rem; }
+  .hero__cta .billet--noel .billet__go { order: 1; flex: 1 1 auto; padding: .55rem .75rem; min-height: 42px; font-size: .74rem; white-space: nowrap; justify-content: center; }
+  .hero__cta .billet--noel .bn-tampon { order: 2; font-size: .62rem; padding: .3rem .42rem; white-space: nowrap; }
+}
+
+/* ============================ LA BARRE ============================ */
+.nav__links a.nav__noel { color: var(--bn-or); display: inline-flex; align-items: center; font-weight: 600; }
+.nav__links a.nav__noel::after { background: var(--bn-or); }
+.nav__links a.nav__noel:hover { color: var(--bn-or-hi); }
+@media (max-width: 1180px) { .nav__links a.nav__noel { display: none; } }
+/* le bouton de nuit : la forme des boutons d'or du site, la matière du billet de Noël */
+.btn.btn--noel-nuit { display: inline-flex; align-items: center; gap: 0; font-weight: 700; color: var(--bn-or);
+  background: linear-gradient(160deg, #16264a, var(--bn-nuit)); border: 1px solid rgba(242,178,74,.65);
+  box-shadow: 0 0 22px rgba(242,178,74,.16); }
+.btn.btn--noel-nuit small { font-size: .7em; vertical-align: .3em; margin-left: .05em; }
+.btn.btn--noel-nuit:hover { border-color: var(--bn-or-hi); color: var(--bn-or-hi); box-shadow: 0 0 0 3px rgba(242,178,74,.16), 0 0 30px rgba(242,178,74,.22); }
+.menu__foot .btn--noel-nuit { margin-top: .6rem; align-self: flex-start; }
+
+/* ============================ LA PLAQUE ============================
+   Le talon au-dessus du chat. À Noël il a deux faces : la face de nuit
+   (Noël 6 mois, Noël 3 mois) et la face d'or (Étudiant, Adulte). Le
+   reflet qui passe sur le métal la retourne : la nuit deux passages, l'or
+   un. Le survol ou le focus l'arrêtent sur la face qu'on regarde. */
+.plaque.plaque--noel { display: block; padding-left: 0; background: none; }
+.plaque--noel .bn-face { position: absolute; inset: 0; display: grid; grid-template-rows: 1fr 1fr; padding-left: 8px;
+  transition: opacity .5s var(--ease-out), visibility 0s linear .5s; }
+.plaque--noel .bn-face--or { background:
+    radial-gradient(120% 90% at 15% 0%, #ffe9a8 0%, transparent 58%),
+    linear-gradient(158deg, #ffd968 0%, #f0c34e 40%, #d9a441 74%, #b8862c 100%); }
+.plaque--noel .bn-face--nuit { color: var(--bn-encre);
+  background: radial-gradient(110% 80% at 80% 0%, rgba(242,178,74,.2), transparent 60%), linear-gradient(160deg, #16264a, var(--bn-nuit));
+  box-shadow: 0 0 0 1px rgba(242,178,74,.6) inset; }
+.plaque--noel .bn-face--nuit .plaque__o + .plaque__o { border-top-color: rgba(242,178,74,.45); }
+.plaque--noel .bn-face--nuit .plaque__p { color: var(--bn-or); }
+.plaque--noel .bn-face--nuit .plaque__l { opacity: .8; text-transform: none; letter-spacing: .04em; font-size: 8px; }
+.plaque--noel .bn-face--nuit .plaque__o:focus-visible { outline-color: var(--bn-or); }
+.plaque--noel[data-face="nuit"] .bn-face--or,
+.plaque--noel[data-face="or"] .bn-face--nuit { opacity: 0; visibility: hidden; }
+.plaque--noel[data-face="nuit"] .bn-face--nuit,
+.plaque--noel[data-face="or"] .bn-face--or { transition-delay: 0s; }
+.plaque--noel .plaque__reflet { z-index: 2; }
+@media (prefers-reduced-motion: reduce) { .plaque--noel .bn-face { transition: none; } }
+
+/* ======================= LE BILLET QUI S'OUVRE =======================
+   Le pop-up de Portet n'est pas un panneau de plus : c'est le talon (la
+   plaque) qui retrouve son billet. Une fois par 24 h, il s'ouvre depuis
+   l'endroit exact où est la plaque — le mouvement part de ce qu'on voyait.
+   Sur ordinateur, le billet entier au centre ; sur téléphone, un panneau
+   en bas d'écran, 40 % de la hauteur au plus, perforé en haut. */
+dialog.bn-pop { padding: 0; border: 0; background: transparent; color: var(--bn-encre); overflow: visible;
+  width: min(760px, calc(100vw - 32px)); max-width: none; max-height: calc(100vh - 32px); margin: auto; }
+dialog.bn-pop::backdrop { background: rgba(5,9,20,.62); backdrop-filter: blur(3px); }
+.bn-pop__billet { position: relative; display: grid; grid-template-columns: minmax(0, 37%) minmax(0, 1fr); overflow: hidden;
+  --dent: 12px;
+  -webkit-mask: radial-gradient(var(--dent) at 0 50%, transparent 98%, #000) 0 0/100% calc(var(--dent)*2.1);
+  mask: radial-gradient(var(--dent) at 0 50%, transparent 98%, #000) 0 0/100% calc(var(--dent)*2.1);
+  background:
+    radial-gradient(80% 110% at 100% 0%, rgba(242,178,74,.16), transparent 55%),
+    linear-gradient(160deg, #16264a 0%, var(--bn-nuit-2) 45%, var(--bn-nuit) 100%);
+  box-shadow: 0 0 0 1px rgba(242,178,74,.55) inset, 0 30px 80px rgba(0,0,0,.55); }
+.bn-pop__visuel { position: relative; min-height: 100%; }
+.bn-pop__visuel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+.bn-pop__visuel::after { content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent 60%, rgba(10,16,32,.85)); }
+.bn-pop__corps { padding: 1.5rem 1.6rem 1.3rem 1.4rem; display: grid; gap: .55rem; align-content: start;
+  border-left: 2px dashed rgba(242,178,74,.45); position: relative; }
+.bn-pop__corps::before, .bn-pop__corps::after { content: ""; position: absolute; left: -8px; width: 14px; height: 14px; border-radius: 50%;
+  background: rgba(5,9,20,.92); }
+.bn-pop__corps::before { top: -8px; }
+.bn-pop__corps::after { bottom: -8px; }
+.bn-pop__sur { display: flex; align-items: center; gap: .6rem; font: 600 .76rem/1 var(--font-mono); letter-spacing: .05em; color: var(--bn-or); }
+/* le tampon suit le titre : le coin droit appartient à la croix */
+.bn-pop__sur .bn-tampon { margin-left: .4rem; transform: rotate(-4deg); }
+.bn-pop__titre { font-family: var(--font-display); text-transform: uppercase; font-weight: 600; line-height: 1.02;
+  font-size: clamp(1.55rem, 3.2vw, 2.15rem); letter-spacing: -.005em; color: #fff; margin: .1rem 0 .05rem; padding-right: 2.6rem; }
+.bn-pop__pour { display: inline-flex; padding: 3px; gap: 3px; border-radius: 999px; border: 1px solid rgba(242,178,74,.4); justify-self: start; }
+.bn-pop__pour button { min-height: 44px; padding: 0 1rem; border-radius: 999px; font: 600 .82rem/1 var(--font-body); color: rgba(246,234,210,.75); }
+.bn-pop__pour button[aria-checked="true"] { background: var(--bn-or); color: #17110a; }
+.bn-pop__pour button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.bn-pop .bn-offres { margin: .2rem 0 0; flex-wrap: nowrap; gap: .3rem 1.8rem; }
+.bn-pop .bn-prix b { font-size: clamp(2.6rem, 5vw, 3.6rem); }
+.bn-pop__eco { font: 500 .78rem/1.35 var(--font-body); color: rgba(246,234,210,.72); max-width: 19ch; margin-top: .2rem; }
+.bn-pop__inclus { font: 600 .86rem/1.4 var(--font-body); color: var(--bn-encre); }
+.bn-pop__go { justify-self: start; display: inline-flex; align-items: center; gap: .6ch; min-height: 48px; padding: .85rem 1.35rem; border-radius: 999px;
+  background: linear-gradient(135deg, #ffd968, #f2b24a 55%, #d9a441); color: #17110a; font: 700 .9rem/1.1 var(--font-body);
+  letter-spacing: .02em; text-decoration: none; box-shadow: 0 0 0 1px rgba(255,232,160,.6) inset, 0 8px 26px rgba(242,178,74,.32); }
+.bn-pop__go:hover { filter: brightness(1.06); }
+.bn-pop__go:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.bn-pop__pied { font: 400 .76rem/1.45 var(--font-body); color: rgba(246,234,210,.62); }
+.bn-pop__pied a { color: var(--bn-encre); text-decoration: underline; text-underline-offset: 2px; }
+.bn-pop__serie { font: 500 .6rem/1 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: rgba(246,234,210,.4); }
+.bn-pop__x { position: absolute; top: 8px; right: 8px; z-index: 3; width: 44px; height: 44px; display: grid; place-items: center;
+  border-radius: 50%; color: var(--bn-encre); background: rgba(10,16,32,.55); font-size: 1rem; }
+.bn-pop__x:hover { background: rgba(10,16,32,.85); color: #fff; }
+.bn-pop__x:focus-visible { outline: 2px solid var(--bn-or); outline-offset: 2px; }
+/* l'ouverture : depuis la plaque (transform posé par billet-noel.ts) */
+dialog.bn-pop[open] .bn-pop__billet { transition: transform .55s var(--ease-out), opacity .3s; }
+dialog.bn-pop.is-depart .bn-pop__billet { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { dialog.bn-pop[open] .bn-pop__billet { transition: opacity .2s; } }
+@media (max-width: 760px) {
+  dialog.bn-pop { width: 100vw; max-height: 40vh; margin: auto 0 0; }
+  .bn-pop__billet { grid-template-columns: 1fr; max-height: 40vh; overflow-y: auto; -webkit-mask: none; mask: none;
+    border-radius: 14px 14px 0 0; box-shadow: 0 0 0 1px rgba(242,178,74,.55) inset, 0 -16px 50px rgba(0,0,0,.5); }
+  .bn-pop__visuel { display: none; }
+  .bn-pop__corps { border-left: 0; border-top: 2px dashed rgba(242,178,74,.45); margin-top: 6px; padding: .7rem 1rem .8rem; gap: .32rem; }
+  .bn-pop__corps::before, .bn-pop__corps::after { display: none; }
+  .bn-pop__titre { font-size: 1.15rem; padding-right: 2.8rem; }
+  .bn-pop__pour button { min-height: 40px; font-size: .78rem; padding: 0 .8rem; }
+  .bn-pop .bn-prix b { font-size: 2.3rem; }
+  .bn-pop__eco { display: none; }
+  .bn-pop__inclus { font-size: .78rem; }
+  .bn-pop__go { width: 100%; justify-content: center; min-height: 46px; padding-block: .7rem; font-size: .82rem; }
+  .bn-pop__pied { font-size: .68rem; line-height: 1.35; }
+  .bn-pop__serie { display: none; }
+  .bn-pop__x { top: 10px; right: 6px; }
+}
+/* pendant que le billet est ouvert, son talon n'est plus au coin */
+.plaque.bn-cachee { opacity: 0 !important; pointer-events: none !important; }
+
+/* LE BILLET-AFFICHE — /tarifs/, /activites/, /premiere-seance/ : le même
+   billet, avec à gauche l'image de la campagne (le ring en sapin). Le bord
+   déchiré mord dans l'image comme dans le papier. */
+.billet.billet--affiche { grid-template-columns: minmax(0, 30%) minmax(0, 1fr) auto; }
+.bn-affiche { position: relative; overflow: hidden; min-height: 150px; }
+.bn-affiche img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; }
+.bn-affiche::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 55%, rgba(10,16,32,.9)); }
+@media (max-width: 720px) {
+  .billet.billet--affiche { grid-template-columns: 1fr; }
+  .bn-affiche { min-height: 0; aspect-ratio: 16 / 7; }
+  .bn-affiche::after { background: linear-gradient(180deg, transparent 50%, rgba(10,16,32,.92)); }
+}
+.billet--noel.billet--compact .bn-prix b { font-size: clamp(2.2rem, 7vw, 3rem); }
+.billet--noel.billet--compact { max-width: 640px; }
+/* l'amorce de Noël : celle du site, l'étoile à la place du tiret */
+.amorce.amorce--noel::before { width: .8em; height: .8em; vertical-align: -.02em; opacity: 1;
+  background: linear-gradient(160deg, var(--bn-or-hi), var(--bn-or) 55%, #c98a2a);
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); }
+
+/* L'ASSISTANT : la puce de Noël devant les autres, et son bouton de nuit */
+.bcp-chat__suggestions button.bcp-chip--noel { color: var(--bn-or); border-color: rgba(242,178,74,.6);
+  background: linear-gradient(160deg, #16264a, var(--bn-nuit)); font-weight: 700; }
+.bcp-chat__suggestions button.bcp-chip--noel:hover { border-color: var(--bn-or-hi); color: var(--bn-or-hi); }
+.bcp-chat__action.bcp-chat__action--noel { color: var(--bn-or); border-color: rgba(242,178,74,.65);
+  background: linear-gradient(160deg, #16264a, var(--bn-nuit)); }
+.bcp-chat__action.bcp-chat__action--noel:hover { border-color: var(--bn-or-hi); color: var(--bn-or-hi); }

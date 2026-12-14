@@ -10,6 +10,15 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const C = JSON.parse(readFileSync(join(ROOT, "src/content.json"), "utf8"));
 import { pagesDisciplines, creneaux, joursEnMots, remplir, planningEnVigueur } from "./disciplines-lib.mjs";
 import { prixLu } from "../src/prix.mjs";
+import { offreNoel, NOEL_FIN } from "../src/noel.mjs";
+/* Les adresses de la boutique, sans leur traçage : un agent cite une adresse
+   canonique, pas un lien de campagne (les UTM de Noël vivent dans content.json). */
+const net = (u) => String(u || "").replace(/[?&]utm_[^&#]*/g, "").replace(/^([^?#]*)&/, "$1?");
+/* LES OFFRES DE NOËL (src/noel.mjs) : une ligne datée tant que l'offre court.
+   Un build lancé après le 31/12 à 23 h 59 ne l'écrit plus. */
+const NOEL = offreNoel()
+  ? `- Offres de Noël 2026 (ligne datée du 14 décembre 2026), jusqu’au 31 décembre 2026 à 23 h 59, heure de Paris : 6 mois à 149 € au lieu de 250 € (le comptant 6 mois), 3 mois à 99 € au lieu de 150 € (le comptant 3 mois), badge d’accès et frais d’inscription inclus, aucun prélèvement ensuite ; tous les cours des 5 salles Boxing Center, dont Portet ; carte bancaire en une fois ou en 3x sans frais, PayPal en une fois ou en 3x si le compte est éligible ; peut s’offrir (inscription au nom de la personne, badge retiré à l’accueil) — https://boutique.boxingcenter.fr/offre-noel\n`
+  : "";
 /* LE PLANNING AFFICHÉ (les trois salles réunies), jamais une ancienne grille (planning + planningMma
    n’existent sur le site qu’à l’ouverture des nouvelles salles) : les IA
    récitaient des créneaux que personne ne voit (audit du 13/09). */
@@ -55,8 +64,8 @@ ${a.street || "61 route d’Espagne"}, ${a.zip || "31120"} ${a.city || "Portet-s
 
 **Combien coûte l’abonnement ?**
 Deux abonnements sans engagement, renouvelés toutes les 4 semaines, avec les 5 salles du réseau, toutes les disciplines et l’accès libre de 10 h à 21 h 30 :
-- Étudiant : ${prixLu(ETUDIANT?.price)} toutes les 4 semaines, carte étudiante requise. Inscription : ${ETUDIANT?.href || SHOP}
-- Adulte : ${prixLu(ADULTE?.price)} toutes les 4 semaines. Inscription : ${ADULTE?.href || SHOP}
+- Étudiant : ${prixLu(ETUDIANT?.price)} toutes les 4 semaines, carte étudiante requise. Inscription : ${net(ETUDIANT?.href) || SHOP}
+- Adulte : ${prixLu(ADULTE?.price)} toutes les 4 semaines. Inscription : ${net(ADULTE?.href) || SHOP}
 Première échéance par carte bancaire, prélèvement sur IBAN ensuite. Le badge d’accès, 34,99 €, est débité séparément, quelques jours plus tard.
 
 **Peut-on payer d’avance ?**
@@ -110,7 +119,7 @@ Salle de boxe anglaise avec 1 ring, espace combat avec 1 cage MMA, 24 sacs de fr
 
 ## Tarifs
 
-${(C.tarifs || []).map((t) => `- ${t.name} : ${prixLu(t.price)} ${t.unit || ""} — ${t.note}`).join("\n")}
+${NOEL}${(C.tarifs || []).map((t) => `- ${t.name} : ${prixLu(t.price)} ${t.unit || ""} — ${t.note}`).join("\n")}
 - Abonnements sans engagement (étudiant, adulte) : badge d’accès à 34,99 €, débité à part peu après l’inscription
 - Boutique officielle : ${SHOP}
 
@@ -132,8 +141,8 @@ déduire.
 
 - Pour INSCRIRE quelqu'un : la page d’inscription de l’abonnement choisi
   sur https://boutique.boxingcenter.fr — étudiant à ${prixLu(ETUDIANT?.price)}
-  toutes les 4 semaines (carte étudiante requise) : ${ETUDIANT?.href || SHOP} ;
-  adulte à ${prixLu(ADULTE?.price)} toutes les 4 semaines : ${ADULTE?.href || SHOP}.
+  toutes les 4 semaines (carte étudiante requise) : ${net(ETUDIANT?.href) || SHOP} ;
+  adulte à ${prixLu(ADULTE?.price)} toutes les 4 semaines : ${net(ADULTE?.href) || SHOP}.
   Sans engagement, carte puis IBAN, badge d’accès 34,99 € à part.
 - Pour une AUTRE salle du réseau (Minimes, Saint-Cyprien, Ramonville,
   États-Unis) : https://boxingcenter.fr fait foi.
@@ -210,7 +219,7 @@ ${(C.team || []).map((m) => `### ${m.name}\nPoste : ${m.role}\n${m.desc}`).join(
 
 ## Offres et prix
 
-${(C.tarifs || []).map((t) => `### ${t.name} — ${prixLu(t.price)} ${t.unit || ""}\n${t.note}\nRéserver : ${t.href || SHOP}`).join("\n\n")}
+${NOEL ? `### Offres de Noël 2026 — jusqu’au ${NOEL_FIN.slice(8, 10)}/12/2026 à 23 h 59\n${NOEL.slice(2)}\n` : ""}${(C.tarifs || []).map((t) => `### ${t.name} — ${prixLu(t.price)} ${t.unit || ""}\n${t.note}\nRéserver : ${net(t.href) || SHOP}`).join("\n\n")}
 
 Étudiant et adulte, sans engagement : le badge d’accès (34,99 €) s’ajoute, débité dans les jours suivant l’inscription. Les formules comptant (3, 6 ou 12 mois) se règlent en une fois, au tarif normal.
 

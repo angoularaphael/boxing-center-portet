@@ -61,7 +61,8 @@ for (const a of DATA.articles)
 const PRODUITS = MAT.cours.flatMap((c) => c.produits);
 for (const p of PRODUITS) {
   if (!p.salles.includes("Portet")) fautes.push(`matériel : « ${p.ancre} » ne se retire pas à Portet`);
-  if (!/^https:\/\/boutique\.boxingcenter\.fr\/materiel\/produit\/[a-z0-9-]+$/.test(p.url)) fautes.push(`matériel : « ${p.ancre} » ne mène pas à une fiche de la boutique du club (${p.url})`);
+  /* une fiche produit de la boutique du club, avec au plus son traçage de campagne (Noël 2026 : utm_campaign=noel-2026) */
+  if (!/^https:\/\/boutique\.boxingcenter\.fr\/materiel\/produit\/[a-z0-9-]+(?:\?utm_source=[a-z0-9.-]+&utm_medium=[a-z]+&utm_campaign=[a-z0-9-]+)?$/.test(p.url)) fautes.push(`matériel : « ${p.ancre} » ne mène pas à une fiche de la boutique du club (${p.url})`);
 }
 if (new Set(PRODUITS.map((p) => p.url)).size !== PRODUITS.length) fautes.push("matériel : un article apparaît deux fois");
 if (/€|\beuros?\b/i.test(JSON.stringify({ ...MAT, _note: "" }))) fautes.push("matériel : un prix est écrit dans le bloc");

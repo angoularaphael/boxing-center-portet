@@ -132,6 +132,21 @@ export async function initHero(container: HTMLElement) {
     } catch { composer = null; }
   }
 
+  /* La position du texte À SA PLACE, sans les transformations : le hero
+     arrive par un fondu ([data-reveal], translateY(28px)) et une mesure prise
+     pendant le fondu plaçait le bas de la crête 28 px trop bas — « PORTET »
+     passait sous l'accroche dès que le bloc d'appel grandissait (billet de
+     Noël, 14/12). On additionne les offsetTop, que le transform ne touche pas. */
+  /* …et mesurée depuis le HAUT DU CANEVAS, pas de la fenêtre : la bande de
+     Noël décale le hero de 38 px, et toutes les mesures se faussaient d'autant. */
+  const hautSansTransform = (el: HTMLElement) => {
+    let y = 0;
+    for (let n: HTMLElement | null = el; n; n = n.offsetParent as HTMLElement | null) y += n.offsetTop;
+    let y0 = 0;
+    for (let n: HTMLElement | null = container; n; n = n.offsetParent as HTMLElement | null) y0 += n.offsetTop;
+    return y - y0;
+  };
+
   function resize() {
     const w = container.clientWidth || window.innerWidth;
     const h = container.clientHeight || window.innerHeight;
@@ -164,7 +179,7 @@ export async function initHero(container: HTMLElement) {
        crete n'est pas a 24 px au-dessus. Une mesure ne se trompe pas d'ecran. */
     const hook = document.querySelector(".hero__hook") as HTMLElement | null;
     if (hook) {
-      const hautTexte = hook.getBoundingClientRect().top;
+      const hautTexte = hautSansTransform(hook);
       if (hautTexte > 0) {
         const limiteMonde = (0.5 - (hautTexte - 24) / h) * visH;   // en unites, depuis le centre
         for (let garde = 0; garde < 24; garde++) {
@@ -181,10 +196,11 @@ export async function initHero(container: HTMLElement) {
        si la bande entre la barre et le texte est trop courte, puis on cale. */
     {
       const barre = document.getElementById("nav");
+      /* depuis le haut du canevas : la bande de Noël pousse la barre ET le hero (14/12) */
       const basBarre = (barre ? barre.offsetHeight : 72) + 14;
       const limiteHaute = (0.5 - basBarre / h) * visH;
       const accroche = document.querySelector(".hero__hook") as HTMLElement | null;
-      const hautAccroche = accroche ? accroche.getBoundingClientRect().top : 0;
+      const hautAccroche = accroche ? hautSansTransform(accroche) : 0;
       const limiteBasse = hautAccroche > 0 ? (0.5 - (hautAccroche - 24) / h) * visH : -visH / 2;
       const bande = limiteHaute - limiteBasse;
       if (bande > 0 && crestH * s > bande) s = bande / crestH;
@@ -207,6 +223,11 @@ export async function initHero(container: HTMLElement) {
   }
   resize();
   window.addEventListener("resize", resize);
+  /* Le bloc de texte du hero change de hauteur APRÈS le premier calage
+     (polices chargées, billet de Noël, bande refermée) : la crête se recale
+     sur la mesure réelle, sans attendre un redimensionnement de fenêtre. */
+  const blocTexte = document.querySelector(".hero__inner");
+  if (blocTexte && "ResizeObserver" in window) new ResizeObserver(() => resize()).observe(blocTexte);
 
   const tgt = { x: 0, y: 0 };
   const onMove = (e: MouseEvent) => {

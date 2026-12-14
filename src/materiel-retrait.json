@@ -2,7 +2,7 @@
   "_note": "Le bloc « Le matériel du cours, à retirer à l’accueil de Portet » de /conseils/ (accord d’Eddy, 12/10/2026). Les douze articles de la boutique du club (boutique.boxingcenter.fr) dont la fiche donne Portet comme salle de retrait, relevés le 12/10/2026 (.research/boxplus/catalogue-2026-10-12.json). Règles : des liens simples vers la fiche, aucun prix (ils bougent sans que ce site le sache), aucune photo de la boutique, aucun balisage Product ni Offer, un texte écrit pour Portet — à quel cours sert l’article, sur quel créneau du planning. Lu par scripts/generate-conseils.mjs, qui refuse un article sans Portet dans ses salles de retrait, un lien qui ne mène pas à une fiche de la boutique, ou un prix. `verifs` : chaque jour, cours (motif, insensible à la casse) et heure de début cités dans `texte`, contrôlés au build contre le planning en vigueur (planningEnVigueur) — quand le planning change, le build s'arrête tant que le texte n'est pas relu.",
   "releve": "2026-10-12",
   "maj": "2026-10-13",
-  "source": "https://boutique.boxingcenter.fr/materiel",
+  "source": "https://boutique.boxingcenter.fr/materiel?utm_source=boxing-center-portet.fr&utm_medium=lien&utm_campaign=noel-2026",
   "eyebrow": "Retrait au club",
   "h2": [
     "Le matériel du cours,",
@@ -37,7 +37,7 @@
         {
           "ancre": "Les gants de sparring",
           "detail": "16 oz",
-          "url": "https://boutique.boxingcenter.fr/materiel/produit/gants-sparring-mbgan010n14-16oz",
+          "url": "https://boutique.boxingcenter.fr/materiel/produit/gants-sparring-mbgan010n14-16oz?utm_source=boxing-center-portet.fr&utm_medium=lien&utm_campaign=noel-2026",
           "salles": [
             "Minimes",
             "Portet",
@@ -48,7 +48,7 @@
         {
           "ancre": "Les gants ERGO 90",
           "detail": "14 oz",
-          "url": "https://boutique.boxingcenter.fr/materiel/produit/gants-ergo-90-mbg301k14",
+          "url": "https://boutique.boxingcenter.fr/materiel/produit/gants-ergo-90-mbg301k14?utm_source=boxing-center-portet.fr&utm_medium=lien&utm_campaign=noel-2026",
           "salles": [
             "Minimes",
             "Portet",
@@ -59,7 +59,7 @@
         {
           "ancre": "Les bandes de 4 m",
           "detail": "La paire · main d’adulte",
-          "url": "https://boutique.boxingcenter.fr/materiel/produit/bandes-4m-mb120bt",
+          "url": "https://boutique.boxingcenter.fr/materiel/produit/bandes-4m-mb120bt?utm_source=boxing-center-portet.fr&utm_medium=lien&utm_campaign=noel-2026",
           "salles": [
             "Minimes",
             "Portet",
@@ -70,7 +70,7 @@
         {
           "ancre": "Les bandes de 2,50 m",
           "detail": "La paire · petites mains",
-          "url": "https://boutique.boxingcenter.fr/materiel/produit/bandes-2m50-mb120t",
+          "url": "https://boutique.boxingcenter.fr/materiel/produit/bandes-2m50-mb120t?utm_source=boxing-center-portet.fr&utm_medium=lien&utm_campaign=noel-2026",
           "salles": [
             "Minimes",
             "Portet",
@@ -81,7 +81,7 @@
         {
           "ancre": "Le protège-dents adulte",
           "detail": "À mouler · avec boîtier",
-          "url": "https://boutique.boxingcenter.fr/materiel/produit/protege-dents-adulte-mbpro458srt",
+          "url": "https://boutique.boxingcenter.fr/materiel/produit/protege-dents-adulte-mbpro458srt?utm_source=boxing-center-portet.fr&utm_medium=lien&utm_campaign=noel-2026",
           "salles": [
             "Minimes",
             "Portet",
@@ -127,7 +127,7 @@
         {
           "ancre": "Les protège-tibias et pieds",
           "detail": "Coton · S à XL",
-          "url": "https://boutique.boxingcenter.fr/materiel/produit/protege-tibias-pieds-coton-mb153wm",
+          "url": "https://boutique.boxingcenter.fr/materiel/produit/protege-tibias-pieds-coton-mb153wm?utm_source=boxing-center-portet.fr&utm_medium=lien&utm_campaign=noel-2026",
           "salles": [
             "Minimes",
             "Portet",
@@ -170,7 +170,7 @@
         {
           "ancre": "Les gants de MMA The Shell",
           "detail": "S à XL",
-          "url": "https://boutique.boxingcenter.fr/materiel/produit/gants-mma-the-shell",
+          "url": "https://boutique.boxingcenter.fr/materiel/produit/gants-mma-the-shell?utm_source=boxing-center-portet.fr&utm_medium=lien&utm_campaign=noel-2026",
           "salles": [
             "Ramonville",
             "États-Unis",
@@ -190,7 +190,7 @@
         {
           "ancre": "Le débardeur Training Tank",
           "detail": "S à XL",
-          "url": "https://boutique.boxingcenter.fr/materiel/produit/debardeur-entrainement-metal-boxe-training-tank",
+          "url": "https://boutique.boxingcenter.fr/materiel/produit/debardeur-entrainement-metal-boxe-training-tank?utm_source=boxing-center-portet.fr&utm_medium=lien&utm_campaign=noel-2026",
           "salles": [
             "Minimes",
             "Portet",
@@ -240,7 +240,7 @@
         {
           "ancre": "Le pack enfants",
           "detail": "4–7 ou 8–15 ans · le jour même",
-          "url": "https://boutique.boxingcenter.fr/materiel/produit/pack-enfants-gants-mitaines-porte-cles",
+          "url": "https://boutique.boxingcenter.fr/materiel/produit/pack-enfants-gants-mitaines-porte-cles?utm_source=boxing-center-portet.fr&utm_medium=lien&utm_campaign=noel-2026",
           "salles": [
             "Minimes",
             "Portet"
@@ -250,7 +250,7 @@
         {
           "ancre": "Les gants enfant ONE",
           "detail": "4–7 ou 8–15 ans",
-          "url": "https://boutique.boxingcenter.fr/materiel/produit/gants-boxe-enfant-one",
+          "url": "https://boutique.boxingcenter.fr/materiel/produit/gants-boxe-enfant-one?utm_source=boxing-center-portet.fr&utm_medium=lien&utm_campaign=noel-2026",
           "salles": [
             "Minimes",
             "Portet",
@@ -261,7 +261,7 @@
         {
           "ancre": "L’ensemble short et débardeur",
           "detail": "De 6 à 12 ans",
-          "url": "https://boutique.boxingcenter.fr/materiel/produit/ensemble-enfants-short-debardeur",
+          "url": "https://boutique.boxingcenter.fr/materiel/produit/ensemble-enfants-short-debardeur?utm_source=boxing-center-portet.fr&utm_medium=lien&utm_campaign=noel-2026",
           "salles": [
             "Minimes",
             "Portet",
@@ -272,7 +272,7 @@
         {
           "ancre": "Le protège-dents enfant",
           "detail": "Gel à mouler",
-          "url": "https://boutique.boxingcenter.fr/materiel/produit/protege-dents-enfants-mb459jrw",
+          "url": "https://boutique.boxingcenter.fr/materiel/produit/protege-dents-enfants-mb459jrw?utm_source=boxing-center-portet.fr&utm_medium=lien&utm_campaign=noel-2026",
           "salles": [
             "Minimes",
             "Portet",
@@ -318,7 +318,7 @@
       ]
     }
   ],
-  "note": "Liste relevée le 12 octobre 2026 sur <a href=\"https://boutique.boxingcenter.fr/materiel\" target=\"_blank\" rel=\"noopener\">la boutique du club</a>, qui fait foi pour le stock et les prix. Tous ces articles sont de la marque Metal Boxe, celle des sacs de frappe que montre <a href=\"/galerie/\">la galerie du club</a>.",
+  "note": "Liste relevée le 12 octobre 2026 sur <a href=\"https://boutique.boxingcenter.fr/materiel?utm_source=boxing-center-portet.fr&utm_medium=lien&utm_campaign=noel-2026\" target=\"_blank\" rel=\"noopener\">la boutique du club</a>, qui fait foi pour le stock et les prix. Tous ces articles sont de la marque Metal Boxe, celle des sacs de frappe que montre <a href=\"/galerie/\">la galerie du club</a>.",
   "faq": [
     [
       "Peut-on retirer à Portet ce qu’on commande sur la boutique du club ?",

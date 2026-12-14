@@ -4,6 +4,7 @@
  *  L’ORDRE VEND : l’étudiant à 36,99 € d’abord, puis l’adulte à 44,99 € ; la séance d’essai à 10 € ne s’affiche
  *  que sur la page tarifs ; le bot peut la proposer pour sauver une vente. */
 import { TROPHEE, tropheeActif, REPONSE_TROPHEE } from "./trophee.mjs";
+import { offreNoel, REPONSE_NOEL } from "./noel.mjs";
 
 export type Quick = { label: string; q: string; a: string; actions?: string[] };
 
@@ -12,7 +13,7 @@ export type Quick = { label: string; q: string; a: string; actions?: string[] };
  *  une clé inconnue est ignorée, un lien halluciné est impossible.
  *  `act` = le bot FAIT la tâche dans le chat (rappel d’un coach)
  *  au lieu de renvoyer vers un formulaire — zéro re-saisie pour le visiteur. */
-export type ActionDef = { label: string; href?: string; act?: "rappel"; variant?: "trophee" };
+export type ActionDef = { label: string; href?: string; act?: "rappel"; variant?: "trophee" | "noel" };
 
 /** MESURE — chaque lien boutique sortant de l’assistant est tracé, sinon on ne
  *  peut pas prouver que le bot vend. Les UTM se posent AVANT l’ancre : la
@@ -20,7 +21,10 @@ export type ActionDef = { label: string; href?: string; act?: "rappel"; variant?
  *  fragment, un `?utm…` collé après le `#` casserait l’onglet ouvert à l’arrivée.
  *  Un lien qui porte déjà sa requête (`?product=…`) reçoit les UTM après un `&`. */
 const SHOP = "https://boutique.boxingcenter.fr";
-const UTM = "utm_source=chatbot&utm_medium=bouton&utm_campaign=portet";
+/* Jusqu’au 31/12 (src/noel.mjs), la campagne devient noel-2026 et « portet » passe dans utm_content. */
+const UTM = offreNoel()
+  ? "utm_source=chatbot&utm_medium=bouton&utm_campaign=noel-2026&utm_content=portet"
+  : "utm_source=chatbot&utm_medium=bouton&utm_campaign=portet";
 const shop = (path: string, hash = "") => `${SHOP}${path}${path.includes("?") ? "&" : "?"}${UTM}${hash}`;
 /** Compare deux URL boutique sans leur traçage (voir parseReply). */
 export const sansUtm = (u: string) =>
@@ -55,6 +59,8 @@ export const ACTIONS: Record<string, ActionDef> = {
   /* Le Boxing Trophy 19 (src/trophee.mjs) : un bouton à part, aux couleurs du
      gala — c'est un autre objet que l'inscription, il ne prend pas son or. */
   trophee:     { label: "Boxing Trophy 19 · vendredi 13 novembre, 19 h — le site du gala", href: TROPHEE.url, variant: "trophee" },
+  /* Les Offres de Noël (src/noel.mjs) : un bouton de nuit, la page de Noël de la boutique. */
+  noel:        { label: "Offres de Noël · 6 mois 149€ · 3 mois 99€", href: shop("/offre-noel"), variant: "noel" },
 };
 
 /* JUSQU'AU GALA (Eddy, 3/11) : dans ce que l'assistant dit DE LUI-MÊME —
@@ -62,8 +68,11 @@ export const ACTIONS: Record<string, ActionDef> = {
    d'offre. Les réponses aux questions de prix gardent leurs boutons : on
    ne retire pas l'offre à qui la demande. Après la date, rien ne change. */
 export function clesDuMoment(cles: string[]): string[] {
-  if (!tropheeActif()) return cles;
-  return ["trophee", ...cles.filter((k) => k !== "etudiant" && k !== "adulte" && k !== "trophee")];
+  if (tropheeActif()) return ["trophee", ...cles.filter((k) => k !== "etudiant" && k !== "adulte" && k !== "trophee")];
+  /* NOËL (jusqu’au 31/12) : l’offre de Noël passe devant ; l’étudiant et
+     l’adulte restent juste après — on ne retire pas l’offre de toujours. */
+  if (offreNoel()) return ["noel", ...cles.filter((k) => k !== "noel")].slice(0, 4);
+  return cles;
 }
 
 export const QUICKS: Quick[] = [
@@ -133,6 +142,10 @@ const RULES: [RegExp, number][] = [
 export function fallbackAnswer(msg: string): { text: string; actions: string[] } {
   if (tropheeActif() && /troph|gala|inaugur|nouvelle salle|pied[- ]?poing|13 novembre/i.test(msg))
     return { text: REPONSE_TROPHEE, actions: ["trophee"] };
+  /* Noël (jusqu’au 31/12) : la réponse posée, pas improvisée — et toute
+     question de prix l’entend d’abord, avant l’étudiant et l’adulte. */
+  if (offreNoel() && /no[eë]l|cadeau|offrir|149|99 ?€|6 mois|3 mois|promo|offre|tarif|prix|combien|abonnement/i.test(msg))
+    return { text: REPONSE_NOEL + " Et toute l’année, sans engagement : 36,99 € (étudiant, carte requise) ou 44,99 € (adulte) toutes les 4 semaines.", actions: ["noel", "etudiant", "adulte"] };
   for (const [re, i] of RULES) if (re.test(msg)) return { text: QUICKS[i].a, actions: QUICKS[i].actions || [] };
   return {
     text: "Je peux t’aider sur les abonnements (sans engagement, toutes les 4 semaines : 36,99 € pour un étudiant, carte étudiante requise, 44,99 € pour un adulte), les horaires, les disciplines ou l’inscription. Pose ta question, ou appelle le 09 56 65 37 82.",

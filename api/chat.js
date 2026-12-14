@@ -198,6 +198,20 @@ const TROPHEE_INFO = `L’ÉVÉNEMENT DU MOMENT — BOXING TROPHY 19 :
 - Tu ne connais ni la carte des combats, ni l’heure de fin, ni aucun autre détail : si on te les demande, renvoie vers le site du gala.
 - Clé de bouton supplémentaire, valable jusqu’au gala : trophee (le site du gala : infos et inscription des combattants). Dès qu’on te parle du Trophy, d’un gala, d’une compétition, d’un combat à venir, de la nouvelle salle ou d’une soirée au club, réponds avec ces faits et termine par [boutons: trophee].`;
 
+/* LES OFFRES DE NOËL 2026 (jusqu'au 31/12 à 23 h 59, heure de Paris). Les
+   faits viennent de la boutique (/offre-noel, relue le 14/12) ; la date de
+   fin est celle de src/noel.mjs, et scripts/garde-noel.mjs vérifie au build
+   qu'elles n'ont pas divergé — pas d'import ici, comme pour le Trophy. */
+const NOEL_FIN = "2026-12-31T23:59:59+01:00";
+const NOEL_INFO = `LES OFFRES DE NOËL — jusqu’au 31 décembre 2026 à 23 h 59 (heure de Paris), sur la page de Noël de la boutique :
+- 6 MOIS : 149 € au lieu de 250 € (le prix du comptant 6 mois le reste de l’année), soit 101 € de moins, moins de 25 € par mois.
+- 3 MOIS : 99 € au lieu de 150 € (le comptant 3 mois), soit 51 € de moins.
+- Le badge d’accès ET les frais d’inscription sont inclus : rien à ajouter, aucun prélèvement ensuite, aucune reconduction. Tous les cours des 5 salles Boxing Center, Portet compris.
+- Paiement : carte bancaire en une fois ou en 3x sans frais ; PayPal en une fois, ou en 3x si le compte PayPal est éligible. Sans RIB.
+- Ça s’offre : l’inscription se fait au nom de la personne, qui récupère son badge à l’accueil du club.
+- À TOUTE question de prix, d’offre, de promotion ou de cadeau, tu présentes D’ABORD ces deux offres de Noël, puis l’étudiant et l’adulte sans engagement, qui restent proposés. Tu donnes la date de fin. Tu n’inventes aucune autre réduction.
+- Clé de bouton supplémentaire, valable jusqu’au 31 décembre : noel (la page des offres de Noël). Pose-la en premier dès que tu parles de prix ou des offres de Noël : [boutons: noel, etudiant, adulte].`;
+
 /** Construit le prompt système, en injectant le contexte visiteur (prénom, salle) si fourni. */
 export function systemFor(context) {
   const c = String(context || "").slice(0, 300).trim();
@@ -205,7 +219,9 @@ export function systemFor(context) {
   const moment = contexteDuMoment();
   const socle = moment ? `${SYSTEM}\n\n${moment}` : SYSTEM;
   /* le Trophy ne parle que tant qu'il est à venir : après minuit le 13/11, il se tait de lui-même */
-  const base = Date.now() < Date.parse(TROPHEE_FIN) ? `${socle}\n\n${TROPHEE_INFO}` : socle;
+  const avecTrophee = Date.now() < Date.parse(TROPHEE_FIN) ? `${socle}\n\n${TROPHEE_INFO}` : socle;
+  /* Noël ne parle que jusqu'au 31/12 à minuit : après, il se tait de lui-même */
+  const base = Date.now() < Date.parse(NOEL_FIN) ? `${avecTrophee}\n\n${NOEL_INFO}` : avecTrophee;
   return c ? `${base}\n\nCONTEXTE VISITEUR (déjà connu, ne redemande pas) : ${c}` : base;
 }
 

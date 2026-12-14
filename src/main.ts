@@ -1,5 +1,6 @@
 import "./styles/main.css";
 import "./styles/trophee.css";
+import "./styles/noel.css";
 import { mountPiege, compteursTrophee, animerAffiches, observerBlocsTrophee } from "./piege";
 import { mountLayout } from "./layout";
 import { initThemeSwitch } from "./theme";
@@ -14,6 +15,7 @@ import { initCommunity } from "./community";
 import { prixHtml } from "./prix.mjs";
 import { mountEmbersOnPageHead } from "./three/embers";
 import { initChatbot } from "./chatbot/widget";
+import { monterNoel, armerBilletNoel, comptesNoel } from "./billet-noel";
 import { injectSchema } from "./seo";
 import { imgAttrs, initLazyBackgrounds, optUrl } from "./img";
 import { liteMode } from "./net";
@@ -380,6 +382,9 @@ function bootPage() {
   compteursTrophee();
   animerAffiches();
   observerBlocsTrophee();
+  /* Noël (jusqu’au 31/12, src/noel.mjs) : les tampons « J-17 » des billets de la page, et le billet qui s’ouvre. */
+  comptesNoel();
+  armerBilletNoel();
   if (page === "home") renderHomeGrids();
   else renderPage(page);
   if (page === "galerie") renderMedia();
@@ -452,6 +457,7 @@ function bootOnce() {
   armerFenetre3D();   // juste après le rideau : c'est lui qui pose html.gated
   mountLayout();
   mountPiege();
+  monterNoel();
   initThemeSwitch();
   initScroll();
   initFxOnce();

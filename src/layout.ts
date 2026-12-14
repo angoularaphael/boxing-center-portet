@@ -2,16 +2,17 @@ import { NAV, PIED_INFOS, SITE, PREVIEW } from "./data";
 import PROCHES from "./proches.json";
 import CONSEILS from "./conseils-liens.json";
 import { PAGES_DISCIPLINES } from "./liens-disciplines";
+import { navNoel } from "./noel.mjs";
 import { punch, tick, whoosh, setSound, soundOn } from "./audio";
 
 const svgArrow = `<svg class="arrow" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const svgExt = `<svg class="ext" width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M5 11L11 5M11 5H6M11 5V10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-const SHOP = "https://boutique.boxingcenter.fr/";
+const SHOP = "https://boutique.boxingcenter.fr/?utm_source=boxing-center-portet.fr&utm_medium=lien&utm_campaign=noel-2026";
 const GROUP = "https://boxingcenter.fr/";
 /* Les deux abonnements sans engagement — toujours dans cet ordre : Étudiant, puis Adulte. */
-const INSCRIPTION_ETUDIANT = "https://boutique.boxingcenter.fr/inscription?product=etudiants-4-semaines";
-const INSCRIPTION_ADULTE = "https://boutique.boxingcenter.fr/inscription?product=44-99-4-semaines";
-const PRELEVEMENT = "https://boutique.boxingcenter.fr/abonnements#prelevement";
+const INSCRIPTION_ETUDIANT = "https://boutique.boxingcenter.fr/inscription?product=etudiants-4-semaines&utm_source=boxing-center-portet.fr&utm_medium=lien&utm_campaign=noel-2026";
+const INSCRIPTION_ADULTE = "https://boutique.boxingcenter.fr/inscription?product=44-99-4-semaines&utm_source=boxing-center-portet.fr&utm_medium=lien&utm_campaign=noel-2026";
+const PRELEVEMENT = "https://boutique.boxingcenter.fr/abonnements?utm_source=boxing-center-portet.fr&utm_medium=lien&utm_campaign=noel-2026#prelevement";
 /* 36 en grand, €99 en petit ; le nom accessible donne le montant exact. */
 const boutonsAbonnements = () =>
   `<a class="btn btn--saison" href="${INSCRIPTION_ETUDIANT}" target="_blank" rel="noopener" aria-label="Abonnement étudiant, 36,99 € toutes les 4 semaines, carte étudiante requise">Étudiant · 36<small>€99</small> ${svgArrow}</a>`
@@ -31,7 +32,7 @@ function navMarkup(path: string) {
         <img class="brand__logo" src="/logo-nav.png" alt="Boxing Center" width="150" height="71" />
         <span class="brand__loc">Portet</span>
       </a>
-      <div class="nav__links">${links}</div>
+      <div class="nav__links">${navNoel("barre")}${links}</div>
       <div class="nav__right">
         <a class="nav__ext" href="${GROUP}" target="_blank" rel="noopener" title="Site du groupe Boxing Center">Le groupe ${svgExt}</a>
         <a class="nav__ext" href="${SHOP}" target="_blank" rel="noopener" title="Boutique Boxing Center">Boutique ${svgExt}</a>
@@ -63,8 +64,8 @@ function navMarkup(path: string) {
       <a class="menu__ext" href="${SHOP}" target="_blank" rel="noopener">Boutique ${svgExt}</a>
       <!-- Le menu plein écran est le passage obligé du téléphone : qui cherche
            une page l'ouvre. Les deux abonnements y sont, dans leur or, chacun
-           sur sa page d'inscription. -->
-      ${boutonsAbonnements()}
+           sur sa page d'inscription. À Noël, l'offre de Noël passe devant. -->
+      ${navNoel("menu")}${boutonsAbonnements()}
     </div>
   </div>`;
 }
@@ -80,7 +81,7 @@ function footerMarkup() {
           <!-- Les deux abonnements sans engagement, Étudiant d'abord, chacun
                mène à sa page d'inscription sur la boutique. -->
           <div style="display:flex;flex-wrap:wrap;gap:.7rem">
-            ${boutonsAbonnements()}
+            ${navNoel("pied")}${boutonsAbonnements()}
           </div>
           <p class="muted" style="margin-top:.7rem;font-size:.82rem">Toutes les 4 semaines, tu arrêtes quand tu veux. Le tarif étudiant se prend avec ta carte étudiante.</p>
           <p class="muted" style="margin-top:1rem;font-size:.92rem">Jamais mis de gants ? <a href="/premiere-seance/" style="color:var(--accent)">Ce qui se passe la première fois.</a></p>
