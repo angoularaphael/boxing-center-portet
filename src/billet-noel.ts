@@ -14,7 +14,7 @@
      douce (ses scripts en ligne ne jouent pas).
    · MINUIT LE 31 : la page ouverte s'éteint d'elle-même.
    ===================================================================== */
-import { offreNoel, NOEL_FIN, OFFRES_NOEL, BOUTON_NOEL, INCLUS, PAIEMENT, lienNoel, prixNoel, compteNoel } from "./noel.mjs";
+import { offreNoel, NOEL_FIN, OFFRES_NOEL, BOUTON_NOEL, INCLUS, PAIEMENT, lienNoel, prixNoel, ecoNoel, compteNoel } from "./noel.mjs";
 
 const CLE = "bcp-noel-billet";
 /* Pages où rien ne s'ouvre tout seul : on y vient chercher une adresse, un
@@ -42,11 +42,11 @@ const echeancier149 = (): string => {
 
 function billetHTML(): string {
   const c = compteNoel();
-  const offres = OFFRES_NOEL.map((o) => `<span class="bn-offre"><span class="bn-offre__d">${o.duree}</span>${prixNoel(o)}<span class="bn-pop__eco">${o.eco}</span></span>`).join("");
+  const offres = OFFRES_NOEL.map((o) => `<span class="bn-offre"><span class="bn-offre__d">${o.duree}</span>${prixNoel(o)}${ecoNoel(o)}</span>`).join("");
   return `
     <div class="bn-pop__billet">
       <button class="bn-pop__x" type="button" data-fermer aria-label="Fermer le billet de Noël"><span aria-hidden="true">✕</span></button>
-      <div class="bn-pop__visuel"><img src="/noel/ring-sapin-640.webp" srcset="/noel/ring-sapin-640.webp 640w, /noel/ring-sapin-1200.webp 1200w" sizes="290px" width="640" height="332" alt="" decoding="async" /></div>
+      <div class="bn-pop__visuel"><img src="/noel/ring-sapin-640.webp" srcset="/noel/ring-sapin-640.webp 640w, /noel/ring-sapin-1200.webp 1200w" sizes="(max-width: 760px) 100vw, 760px" width="1200" height="622" alt="" decoding="async" /></div>
       <div class="bn-pop__corps">
         <p class="bn-pop__sur"><span class="bn-etoile" aria-hidden="true"></span>Le billet de Noël <span class="bn-tampon bn-tampon--chrono" data-noel-chrono>${c.court}</span></p>
         <h2 class="bn-pop__titre" id="bn-pop-titre" data-moi="Prends ta place pour six mois, paie une fois." data-cadeau="Réserve-lui sa place pour six mois.">Prends ta place pour six mois, paie une fois.</h2>
@@ -58,7 +58,7 @@ function billetHTML(): string {
         <p class="bn-pop__inclus">${INCLUS} · <span data-moi="aucun prélèvement ensuite." data-cadeau="le billet à son nom, son badge à l’accueil du 61 route d’Espagne.">aucun prélèvement ensuite.</span></p>
         <p class="bn-pop__3x">En 3x par carte, les 6 mois : ${echeancier149()}</p>
         <a class="bn-pop__go" href="${lienNoel("popup", "pour-moi")}" target="_blank" rel="noopener">${BOUTON_NOEL} <span aria-hidden="true">→</span></a>
-        <p class="bn-pop__pied">${PAIEMENT}. Sans engagement, toute l’année : <a href="/tarifs/">Étudiant 36,99 €, Adulte 44,99 € les 4 semaines</a>.</p>
+        <p class="bn-pop__pied">${PAIEMENT}.</p>
         <p class="bn-pop__serie" aria-hidden="true">BCP · Portet · hiver 26 · N° 14900 / 9900</p>
       </div>
     </div>`;

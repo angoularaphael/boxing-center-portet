@@ -345,3 +345,68 @@ dialog.bn-pop.is-depart .bn-pop__billet { opacity: 0; }
   padding: .5rem .8rem; border: 1px solid rgba(242,178,74,.5); border-radius: 999px; background: rgba(10,16,32,.55); backdrop-filter: blur(6px); }
 /* téléphone : l'astuce passe en haut du ciel, au-dessus du lettrage — le jeu ne se devine pas seul */
 @media (max-width: 760px) { .bp-astuce { left: 50%; right: auto; bottom: auto; top: 96px; transform: translateX(-50%); font-size: .68rem; white-space: nowrap; } .bp-astuce.is-vu { transform: translate(-50%, -6px); } }
+
+/* =====================================================================
+   SAISON SEULE (retour d'Eddy, 15/12) — pendant Noël, la barre et le
+   héros ne vendent que Noël ; les abonnements étudiant / adulte reviennent
+   seuls à minuit le 31 (ils sont cachés, pas retirés).
+   ===================================================================== */
+html[data-noel] .nav__right > a.btn--saison,
+html[data-noel] .hero__cta > .btn,
+html[data-noel] .hero__cta > .bn-saut { display: none !important; }
+
+/* la pilule de la barre : l'offre de Noël, son prix, son économie */
+.btn--noel-pilule { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; padding: .45rem .9rem .45rem .75rem; border-radius: 999px;
+  background: linear-gradient(135deg, #ffe08f, var(--bn-or) 55%, #c98a1c); color: #17110a; font: 600 .86rem/1 var(--font-body);
+  box-shadow: 0 0 0 1px rgba(255,224,143,.6) inset, 0 8px 22px rgba(242,178,74,.28); white-space: nowrap; }
+.btn--noel-pilule .bn-etoile { width: 12px; height: 12px; }
+.btn--noel-pilule b { font: 600 1.05rem/1 var(--font-display); letter-spacing: -.01em; }
+.btn--noel-pilule s { font-size: .74rem; opacity: .62; text-decoration-thickness: 1.5px; }
+.btn--noel-pilule .bn-pilule__eco { font: 700 .72rem/1 var(--font-body); font-style: normal; color: #fff; background: #E8001C; padding: .26rem .42rem .22rem; border-radius: 999px; }
+.btn--noel-pilule:hover { filter: brightness(1.06); }
+@media (max-width: 760px) { .btn--noel-pilule .long, .btn--noel-pilule s { display: none; } .btn--noel-pilule { padding-inline: .7rem; gap: .35rem; } }
+
+/* le tampon d'économie : rouge de Noël, gras, de travers comme un coup de tampon */
+.bn-eco { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem .55rem; margin-top: .4rem; }
+.bn-eco b { font: 700 1rem/1 var(--font-display); letter-spacing: .02em; color: #fff; background: #E8001C; padding: .3rem .55rem .24rem; border-radius: 4px;
+  transform: rotate(-3deg); box-shadow: 0 6px 16px rgba(232,0,28,.38); }
+.bn-eco i { font: italic 500 .84rem/1.2 var(--font-body); color: #ffd98a; }
+.bn-prix s { text-decoration-color: #E8001C; text-decoration-thickness: 2px; }
+
+/* le héros : le mot-symbole prend la place des boutons, l'accroche se fait plus discrète */
+html[data-noel] .hero { padding-bottom: clamp(1.2rem, 3vh, 2.2rem); }
+html[data-noel] .hero__hook { font-size: clamp(.95rem, 1.85vw, 1.32rem); }
+html[data-noel] .hero__inner { gap: 1.1rem; }
+
+/* le pop-up : l'image de la campagne en bandeau, en haut, à sa vraie taille ; la perforation passe dessous */
+.bn-pop__billet { grid-template-columns: 1fr; }
+.bn-pop__visuel { min-height: 0; aspect-ratio: 1200 / 470; }
+.bn-pop__visuel::after { background: linear-gradient(180deg, transparent 55%, rgba(10,16,32,.92)); }
+.bn-pop__corps { border-left: 0; border-top: 2px dashed rgba(242,178,74,.5); padding: 1.1rem 1.6rem 1.25rem; }
+.bn-pop__corps::before, .bn-pop__corps::after { top: -8px; bottom: auto; }
+.bn-pop__corps::before { left: -8px; }
+.bn-pop__corps::after { left: auto; right: -8px; }
+.bn-pop .bn-offres { gap: .6rem 2.6rem; }
+.bn-pop .bn-prix b { font-size: clamp(3rem, 6vw, 4.2rem); }
+.bn-pop .bn-eco b { font-size: 1.3rem; }
+.bn-pop .bn-eco i { font-size: .95rem; }
+.bn-pop__inclus { font-size: .95rem; color: #fff; }
+.bn-pop__inclus::before { content: "✓ "; color: var(--bn-or); font-weight: 700; }
+@media (max-width: 760px) {
+  .bn-pop__corps { border-top: 0; }
+  .bn-pop .bn-prix b { font-size: 2.4rem; }
+  .bn-pop .bn-eco { margin-top: .25rem; }
+  .bn-pop .bn-eco b { font-size: 1rem; }
+  .bn-pop .bn-eco i { font-size: .78rem; }
+  .bn-pop .bn-offres { gap: .4rem 1.4rem; }
+}
+/* le tampon d'économie dans les billets : au téléphone, le tampon seul, SOUS le prix (en colonne il écrasait tout) */
+.billet--compact .bn-eco { display: none; }
+@media (max-width: 760px) {
+  .billet--noel .bn-eco i { display: none; }
+  .billet--noel .bn-eco { margin-top: .2rem; }
+  .billet--noel .bn-eco b { font-size: .8rem; padding: .22rem .42rem .18rem; }
+  .hero__cta .bn-offre { grid-auto-flow: row; grid-template-columns: auto auto; justify-content: start; column-gap: .4rem; align-items: end; }
+  .hero__cta .bn-offre__d { grid-row: 1 / span 2; align-self: center; }
+  .hero__cta .bn-eco { grid-column: 2; }
+}

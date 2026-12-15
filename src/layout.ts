@@ -42,6 +42,7 @@ function navMarkup(path: string) {
         <!-- Le bouton TOUJOURS visible : un seul clic permanent pour deux
              abonnements, il ouvre la liste des formules sans engagement de la
              boutique, où l'étudiant et l'adulte se choisissent côte à côte. -->
+        ${navNoel("pilule")}
         <a class="btn btn--saison" href="${PRELEVEMENT}" target="_blank" rel="noopener" aria-label="Abonnements sans engagement : étudiant 36,99 €, adulte 44,99 € toutes les 4 semaines"><span class="long">Sans engagement · </span>36<small>€99</small> / 44<small>€99</small> ${svgArrow}</a>
         <button class="icon-btn nav__burger" id="burger" aria-label="Menu" aria-expanded="false">
           <svg width="20" height="20" viewBox="0 0 20 20"><path d="M3 6h14M3 14h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>

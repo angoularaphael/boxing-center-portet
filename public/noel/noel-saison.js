@@ -81,6 +81,8 @@
      geste (les navigateurs l'interdisent, et c'est juste). */
   var audio = null;
   function son() {
+    /* le site garde la main sur le son : s'il est coupé chez lui, Noël se tait aussi */
+    if (typeof SAISON.muet === 'function' && SAISON.muet()) return null;
     if (!audio) { try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
     if (audio.state === 'suspended') audio.resume();
     return audio;
@@ -96,7 +98,33 @@
       o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0 + 2.4);
     });
   }
+  /* un timbre de célesta (harmoniques justes, extinction courte) : pour chanter, pas pour sonner */
+  function celesta(t0, f, vol) {
+    var a = son(); if (!a) return;
+    [[1, 1], [2, 0.3], [3, 0.1], [4.16, 0.05]].forEach(function (pp) {
+      var o = a.createOscillator(), g = a.createGain();
+      o.type = 'sine'; o.frequency.value = f * pp[0];
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(vol * pp[1], t0 + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.3 / pp[0]);
+      o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0 + 1.4);
+    });
+  }
+  /* « Jingle Bells » (J. Pierpont, 1857, domaine public — « Vive le vent » en France) :
+     chaque toucher joue la note suivante ; on tape vite, la chanson se chante. */
+  var DO = 523.25, RE = 587.33, MI = 659.26, FA = 698.46, SOL = 783.99;
+  var CHANSON = [MI, MI, MI, MI, MI, MI, MI, SOL, DO, RE, MI, FA, FA, FA, FA, FA, MI, MI, MI, MI, MI, RE, RE, MI, RE, SOL,
+                 MI, MI, MI, MI, MI, MI, MI, SOL, DO, RE, MI, FA, FA, FA, FA, FA, MI, MI, MI, MI, SOL, SOL, FA, RE, DO];
+  var rang = 0;
   window.NoelSon = {
+    /* la note suivante de la chanson ; la dernière (le do) se pose avec sa quinte et son octave */
+    note: function () {
+      var a = son(); if (!a) return;
+      var f = CHANSON[rang % CHANSON.length], t = a.currentTime;
+      celesta(t, f, 0.09);
+      if (rang % CHANSON.length === CHANSON.length - 1) { celesta(t, f * 1.5, 0.05); celesta(t + 0.02, f * 2, 0.04); }
+      rang++;
+    },
     /* n coups de cloche de ring, espacés comme au gong d'un round */
     cloche: function (n) { var a = son(); if (!a) return; for (var i = 0; i < (n || 1); i++) frappe(a.currentTime + i * 0.32, 660, 0.18); },
     tinte: function (haut) { var a = son(); if (!a) return; frappe(a.currentTime, haut || 1318, 0.06); }
@@ -119,6 +147,8 @@
   addEventListener('load', function () { cadre(); objet(); setTimeout(function () { cadre(); objet(); }, 1200); });
 
   if (reduit) return;
+  /* un site léger (sites de proximité) garde la pendule, le 3x, le cadre et l'objet, sans ciel */
+  if (SAISON.ciel === false) return;
 
   /* -------------------------------- le ciel -------------------------------- */
   var cv = document.createElement('canvas');
@@ -254,7 +284,7 @@
     parts.push({ x: x, y: y, vx: 0, vy: 0, r: 0, vr: 0, vie: 0, duree: 9e9, s: rnd(3.4, 4.8), fixe: true, eclat: true, c: '#fff3d6', naissance: performance.now() });
     fixes++;
     eclat(x, y, 10);
-    if (window.NoelSon) window.NoelSon.tinte(1100 + Math.random() * 600);
+    if (window.NoelSon) window.NoelSon.note();
     if (SAISON.premierGeste) { SAISON.premierGeste(); SAISON.premierGeste = null; }
   }
   function bombe(x, y, n) {

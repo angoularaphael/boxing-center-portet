@@ -168,7 +168,11 @@ export async function initHero(container: HTMLElement) {
        375 px (gagnes le 24/08, le nom du club n'existe QUE dans ce canvas),
        46 % a 1024 px et au-dela. Chaque largeur recoit ce qui lui va. */
     const t = Math.min(1, Math.max(0, (w - 375) / (1024 - 375)));
-    const partLargeur = 0.82 + (0.46 - 0.82) * t;
+    /* Noël (Eddy, 15/12) : la ligne de boutons quitte le héros, le mot-symbole prend sa place —
+       60 % de la largeur au lieu de 46 % sur ordinateur, 88 % au lieu de 82 % au téléphone.
+       Les deux garanties plus bas le ramènent s'il ne tient pas entre la barre et le texte. */
+    const noel = document.documentElement.hasAttribute("data-noel");
+    const partLargeur = noel ? 0.82 + (0.6 - 0.82) * t : 0.82 + (0.46 - 0.82) * t;
     let s = (visW * partLargeur) / 7.0;
     let py = (0.20 + (0.26 - 0.20) * t) * visH;
     if (aspect > 1.95) { s *= 0.86; py = 0.31 * visH; }  // ecrans larges et courts
