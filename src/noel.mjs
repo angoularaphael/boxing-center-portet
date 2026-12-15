@@ -118,7 +118,7 @@ export function billetNoel(ou, { support = "piege", txt = "", affiche = false, c
   const prix = OFFRES_NOEL.map((o) => `<span class="bn-offre"><span class="bn-offre__d">${o.duree}</span>${prixNoel(o)}${ecoNoel(o)}</span>`).join("");
   const lu = "Offres de Noël, jusqu’au 31 décembre : 6 mois à 149 euros au lieu de 250, ou 3 mois à 99 euros au lieu de 150, badge et frais d’inscription inclus. Ouvre la page de Noël de la boutique.";
   return `<a class="billet billet--noel${affiche ? " billet--affiche" : ""}${compact ? " billet--compact" : ""}" data-noel-seul href="${lienNoel(support, ou)}" target="_blank" rel="noopener" aria-label="${lu}">`
-    + (affiche ? `<span class="bn-affiche" aria-hidden="true"><img src="/noel/ring-sapin-640.webp" srcset="/noel/ring-sapin-640.webp 640w, /noel/ring-sapin-1200.webp 1200w" sizes="(min-width: 720px) 300px, 92vw" width="640" height="332" alt="" loading="lazy" decoding="async" /></span>` : "")
+    + (affiche ? `<span class="bn-affiche" aria-hidden="true"><img src="/noel/ring-sapin-1200.webp" width="1200" height="622" alt="" loading="lazy" decoding="async" /></span>` : "")
     + `<span class="billet__corps">`
     + `<span class="billet__sur"><span class="bn-etoile" aria-hidden="true"></span>Le billet de Noël ·&nbsp;<span class="bn-chrono" data-noel-chrono>jusqu’au 31/12</span></span>`
     + `<span class="bn-offres" aria-hidden="true">${prix}</span>`
