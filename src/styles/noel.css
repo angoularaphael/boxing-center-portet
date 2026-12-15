@@ -405,3 +405,7 @@ dialog.bn-pop { width: min(880px, calc(100vw - 32px)); }
   .hero__cta .bn-offre__d { grid-row: 1 / span 2; align-self: center; }
   .hero__cta .bn-eco { grid-column: 2; }
 }
+
+/* l'étoile de demain répond à celle d'aujourd'hui (Eddy, 16/12) : même souffle, un temps plus tard, un peu plus petite */
+.bp-constellation i.is-demain { width: 11px; height: 11px; background: #ffe2a0; animation: bpJour 1.8s ease-in-out .9s infinite; }
+@media (prefers-reduced-motion: reduce) { .bp-constellation i.is-demain { animation: none; } }

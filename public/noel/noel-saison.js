@@ -116,7 +116,32 @@
   var CHANSON = [MI, MI, MI, MI, MI, MI, MI, SOL, DO, RE, MI, FA, FA, FA, FA, FA, MI, MI, MI, MI, MI, RE, RE, MI, RE, SOL,
                  MI, MI, MI, MI, MI, MI, MI, SOL, DO, RE, MI, FA, FA, FA, FA, FA, MI, MI, MI, MI, SOL, SOL, FA, RE, DO];
   var rang = 0;
+  /* La chanson par morceaux (Eddy, 16/12) : chaque toucher joue la phrase suivante, avec son rythme ;
+     on tape à la suite, les phrases s'enchaînent et la chanson se joue. La file est bornée (2,5 s) :
+     cent touchers ne laissent pas une minute de musique derrière eux. */
+  var TEMPS = 0.2;
+  var PHRASES = [
+    [[MI, 1], [MI, 1], [MI, 2]], [[MI, 1], [MI, 1], [MI, 2]], [[MI, 1], [SOL, 1], [DO, 1.5], [RE, .5], [MI, 4]],
+    [[FA, 1], [FA, 1], [FA, 1.5], [FA, .5]], [[FA, 1], [MI, 1], [MI, 1], [MI, .5], [MI, .5]],
+    [[MI, 1], [RE, 1], [RE, 1], [MI, 1]], [[RE, 2], [SOL, 2]],
+    [[MI, 1], [MI, 1], [MI, 2]], [[MI, 1], [MI, 1], [MI, 2]], [[MI, 1], [SOL, 1], [DO, 1.5], [RE, .5], [MI, 4]],
+    [[FA, 1], [FA, 1], [FA, 1.5], [FA, .5]], [[FA, 1], [MI, 1], [MI, 1], [MI, .5], [MI, .5]],
+    [[SOL, 1], [SOL, 1], [FA, 1], [RE, 1]], [[DO, 4]]
+  ];
+  /* la basse de chaque phrase, deux octaves plus bas : do, do, do, fa, do, sol, sol, do, do, do, fa, do, sol, do */
+  var BASSES = [DO, DO, DO, FA, DO, SOL, SOL, DO, DO, DO, FA, DO, SOL, DO];
+  var rangPhrase = 0, finPhrase = 0;
   window.NoelSon = {
+    phrase: function () {
+      var a = son(); if (!a) return;
+      var t = Math.max(a.currentTime + 0.01, finPhrase);
+      if (t - a.currentTime > 2.5) return;
+      var k = rangPhrase % PHRASES.length, debut = t;
+      celesta(debut, BASSES[k] / 4, 0.05);
+      PHRASES[k].forEach(function (n) { celesta(t, n[0], 0.085); t += n[1] * TEMPS; });
+      if (k === PHRASES.length - 1) { celesta(debut, DO * 1.5, 0.05); celesta(debut + 0.02, DO * 2, 0.045); }
+      finPhrase = t; rangPhrase++;
+    },
     /* la note suivante de la chanson ; la dernière (le do) se pose avec sa quinte et son octave */
     note: function () {
       var a = son(); if (!a) return;
@@ -180,6 +205,10 @@
       case 'bokeh':
         p.s = rnd(8, 26); p.vx = eclat ? Math.cos(ang) * v * 0.6 : rnd(-0.12, 0.12); p.vy = eclat ? Math.sin(ang) * v * 0.6 : rnd(-0.25, -0.06);
         p.duree = eclat ? rnd(90, 160) : rnd(500, 900); break;
+      case 'neige': /* la neige du quartier : profondeur (taille, vitesse, opacité liées), quelques éclats d'or */
+        p.prof = Math.random(); p.s = 1.1 + p.prof * 3.8; p.vx = eclat ? Math.cos(ang) * v : rnd(-0.15, 0.15);
+        p.vy = eclat ? Math.sin(ang) * v : 0.35 + p.prof * 1.15; p.duree = eclat ? rnd(90, 150) : 9e9;
+        p.or = Math.random() < 0.1; p.c = p.or ? '#f2b24a' : '#ffffff'; break;
       case 'cristaux':
         p.s = rnd(4, 10); p.vx = eclat ? Math.cos(ang) * v : rnd(-0.18, 0.18); p.vy = eclat ? Math.sin(ang) * v : rnd(0.3, 0.75);
         p.r = rnd(0, 6.3); p.vr = rnd(-0.012, 0.012); p.duree = eclat ? rnd(90, 150) : 9e9; break;
@@ -212,6 +241,16 @@
       ctx.moveTo(cx * b, sy * b); ctx.lineTo(cx * b + Math.cos(a - 0.7) * br, sy * b + Math.sin(a - 0.7) * br);
     }
     ctx.stroke(); ctx.restore();
+  }
+  /* un flocon doux, dessiné UNE fois puis tamponné : la neige coûte un drawImage par flocon */
+  var flocon = null;
+  function floconDoux() {
+    if (flocon) return flocon;
+    flocon = document.createElement('canvas'); flocon.width = flocon.height = 32;
+    var fx = flocon.getContext('2d'), g = fx.createRadialGradient(16, 16, 0, 16, 16, 16);
+    g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.35, 'rgba(255,255,255,.85)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    fx.fillStyle = g; fx.fillRect(0, 0, 32, 32);
+    return flocon;
   }
   function dessine(p, t) {
     var k = p.vie / p.duree;
@@ -250,6 +289,16 @@
         ctx.globalAlpha = al * OP; ctx.shadowBlur = 0; ctx.fillStyle = g;
         ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, 6.3); ctx.fill(); break;
       }
+      case 'neige':
+        ctx.shadowBlur = 0;
+        if (p.or) { /* l'éclat d'or palpite, comme une guirlande au loin */
+          ctx.globalAlpha = (p.eclat ? 1 - k : 0.5 + 0.5 * Math.sin(t / 220 + p.x)) * OP; ctx.fillStyle = p.c;
+          etoile4(p.x, p.y, p.s * 1.6);
+        } else {
+          ctx.globalAlpha = (p.eclat ? 1 - k : 0.35 + p.prof * 0.6) * OP;
+          var d = p.s * 2.6; ctx.drawImage(floconDoux(), p.x - d / 2, p.y - d / 2, d, d);
+        }
+        break;
       case 'cristaux':
         ctx.globalAlpha = (p.eclat ? 1 - k : 0.7) * OP; ctx.shadowBlur = 4; ctx.shadowColor = '#cfe8ff';
         ctx.strokeStyle = p.c; flocon8(p.x, p.y, p.s, p.r); break;
@@ -284,7 +333,7 @@
     parts.push({ x: x, y: y, vx: 0, vy: 0, r: 0, vr: 0, vie: 0, duree: 9e9, s: rnd(3.4, 4.8), fixe: true, eclat: true, c: '#fff3d6', naissance: performance.now() });
     fixes++;
     eclat(x, y, 10);
-    if (window.NoelSon) window.NoelSon.note();
+    if (window.NoelSon) window.NoelSon.phrase();
     if (SAISON.premierGeste) { SAISON.premierGeste(); SAISON.premierGeste = null; }
   }
   function bombe(x, y, n) {
@@ -310,6 +359,13 @@
     for (var i = parts.length - 1; i >= 0; i--) {
       var p = parts[i];
       p.vie++; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      /* le vent du défilement (SAISON.vent) : on fait défiler, le ciel tourbillonne, puis retrouve sa chute */
+      if (SAISON.vent && !p.eclat) {
+        if (p.vy0 === undefined) { p.vy0 = p.vy; p.vr0 = p.vr; }
+        p.vy += Math.max(-1.5, Math.min(1.5, dsy * 0.03)); p.vy += (p.vy0 - p.vy) * 0.05;
+        if (dsy) { p.vx += (Math.random() - 0.5) * Math.min(2, Math.abs(dsy) * 0.02); p.vr += dsy * 0.0006; }
+        p.vx *= 0.98; p.vr += (p.vr0 - p.vr) * 0.05;
+      }
       /* ce que la main a posé (étoile, peinture, gerbe) est collé à la page : il part avec le héros */
       if (p.eclat && (dsx || dsy)) { p.x -= dsx; p.y -= dsy; if (p.tour) { p.tour.x -= dsx; p.tour.y -= dsy; } }
       if (p.tour) { var dx = p.x - p.tour.x, dy = p.y - p.tour.y; p.vx += -dy * 0.0016 - dx * 0.0009; p.vy += dx * 0.0016 - dy * 0.0009 + 0.01; }
