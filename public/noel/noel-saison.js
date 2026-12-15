@@ -75,6 +75,33 @@
     el.textContent = echeancier(+el.getAttribute('data-noel-3x')).join(', ');
   });
 
+  /* -------------------------------- le son --------------------------------
+     Aucun fichier : une cloche de ring (partiels inharmoniques, comme le
+     bronze) et un tintement, synthétisés au moment du geste. Jamais avant un
+     geste (les navigateurs l'interdisent, et c'est juste). */
+  var audio = null;
+  function son() {
+    if (!audio) { try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
+    if (audio.state === 'suspended') audio.resume();
+    return audio;
+  }
+  function frappe(t0, fond, vol) {
+    var a = son(); if (!a) return;
+    [[1, 1], [2.76, 0.45], [5.4, 0.25], [8.93, 0.12]].forEach(function (pp) {
+      var o = a.createOscillator(), g = a.createGain();
+      o.type = 'sine'; o.frequency.value = fond * pp[0];
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(vol * pp[1], t0 + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 2.2 / Math.sqrt(pp[0]));
+      o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0 + 2.4);
+    });
+  }
+  window.NoelSon = {
+    /* n coups de cloche de ring, espacés comme au gong d'un round */
+    cloche: function (n) { var a = son(); if (!a) return; for (var i = 0; i < (n || 1); i++) frappe(a.currentTime + i * 0.32, 660, 0.18); },
+    tinte: function (haut) { var a = son(); if (!a) return; frappe(a.currentTime, haut || 1318, 0.06); }
+  };
+
   /* ------------------------------- le cadre -------------------------------
      Posé tout de suite, puis reposé après le chargement : certains sites
      réécrivent leur barre au démarrage (le cadre doit y survivre). Chaque
@@ -83,9 +110,13 @@
     if (typeof SAISON.cadre !== 'function' || document.documentElement.hasAttribute('data-noel-fini')) return;
     try { SAISON.cadre(); } catch (e) { /* le cadre est un ornement : il ne casse rien */ }
   }
-  cadre();
-  document.addEventListener('DOMContentLoaded', cadre);
-  addEventListener('load', function () { cadre(); setTimeout(cadre, 1200); });
+  function objet() {
+    if (typeof SAISON.objet !== 'function' || document.documentElement.hasAttribute('data-noel-fini')) return;
+    try { SAISON.objet(); } catch (e) { /* l'objet est un jeu : il ne casse rien */ }
+  }
+  cadre(); objet();
+  document.addEventListener('DOMContentLoaded', function () { cadre(); objet(); });
+  addEventListener('load', function () { cadre(); objet(); setTimeout(function () { cadre(); objet(); }, 1200); });
 
   if (reduit) return;
 
@@ -152,6 +183,15 @@
   }
   function dessine(p, t) {
     var k = p.vie / p.duree;
+    if (p.fixe) { /* une étoile allumée par le visiteur : elle naît d'un éclair, puis palpite */
+      var age = Math.min(1, (performance.now() - p.naissance) / 600), tw = 0.6 + 0.4 * Math.sin(t / 260 + p.x * 0.07);
+      ctx.globalAlpha = tw; ctx.shadowBlur = 14; ctx.shadowColor = '#f2b24a'; ctx.fillStyle = p.c;
+      etoile4(p.x, p.y, p.s * (1 + (1 - age) * 3) * 2.6); return;
+    }
+    if (p.peinture) { /* la bombe d'or : opaque, puis elle sèche et s'efface */
+      ctx.globalAlpha = Math.max(0, 1 - k * k) * 0.9; ctx.shadowBlur = 0; ctx.fillStyle = p.c;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, 6.3); ctx.fill(); return;
+    }
     switch (TYPE) {
       case 'braises': {
         /* la braise monte ; passé son seuil, elle se fige et devient étoile */
@@ -198,6 +238,30 @@
     if (premiers) { p.y = rnd(0, H); p.vie = TYPE === 'braises' || TYPE === 'bokeh' ? rnd(0, p.duree * 0.5) : 0; }
     return p;
   }
+  function eclat(x, y, n, tourbillon) {
+    for (var i = 0; i < n; i++) {
+      var p = nait(x, y, true);
+      if (tourbillon) { var ang = Math.atan2(p.vy, p.vx) + Math.PI / 2, v = Math.hypot(p.vx, p.vy); p.vx = Math.cos(ang) * v * 1.6; p.vy = Math.sin(ang) * v * 1.6; p.tour = { x: x, y: y }; }
+      parts.push(p);
+    }
+  }
+  window.NoelEclat = eclat;
+  var fixes = 0;
+  function etoileFixe(x, y) {
+    if (fixes >= 24) { for (var i = 0; i < parts.length; i++) if (parts[i].fixe) { parts.splice(i, 1); break; } fixes--; }
+    parts.push({ x: x, y: y, vx: 0, vy: 0, r: 0, vr: 0, vie: 0, duree: 9e9, s: rnd(3.4, 4.8), fixe: true, eclat: true, c: '#fff3d6', naissance: performance.now() });
+    fixes++;
+    eclat(x, y, 10);
+    if (window.NoelSon) window.NoelSon.tinte(1100 + Math.random() * 600);
+    if (SAISON.premierGeste) { SAISON.premierGeste(); SAISON.premierGeste = null; }
+  }
+  function bombe(x, y, n) {
+    for (var i = 0; i < n; i++) {
+      var a = rnd(0, 6.3), d = Math.pow(Math.random(), 1.8) * 16;
+      parts.push({ x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, vx: 0, vy: 0, r: 0, vr: 0, vie: 0, duree: rnd(160, 260), s: rnd(0.8, 2.2), peinture: true, eclat: true,
+        c: Math.random() < 0.85 ? '#f2b24a' : '#ffe2a0' });
+    }
+  }
   var actif = true, dernier = 0;
   function boucle(t) {
     if (!actif) return;
@@ -213,7 +277,8 @@
     for (var i = parts.length - 1; i >= 0; i--) {
       var p = parts[i];
       p.vie++; p.x += p.vx; p.y += p.vy; p.r += p.vr;
-      if (p.eclat) { p.vy += TYPE === 'braises' || TYPE === 'bokeh' ? -0.01 : 0.04; p.vx *= 0.985; }
+      if (p.tour) { var dx = p.x - p.tour.x, dy = p.y - p.tour.y; p.vx += -dy * 0.0016 - dx * 0.0009; p.vy += dx * 0.0016 - dy * 0.0009 + 0.01; }
+      else if (p.eclat && !p.fixe && !p.peinture) { p.vy += TYPE === 'braises' || TYPE === 'bokeh' ? -0.01 : 0.04; p.vx *= 0.985; }
       else if (TYPE !== 'braises' && TYPE !== 'bokeh') p.vx += Math.sin((t / 1600) + p.y / 90) * 0.004;
       var hors = p.y > H + 60 || p.y < -80 || p.x < -80 || p.x > W + 80;
       if (p.vie > p.duree || hors) { parts.splice(i, 1); continue; }
@@ -229,13 +294,33 @@
       actif = !document.hidden;
       if (actif) requestAnimationFrame(boucle);
     });
-    /* le geste : le fond de la page répond au doigt, jamais un lien ni un champ */
+    /* le geste : le fond de la page répond au doigt, jamais un lien ni un champ.
+       Trois façons, selon le site (SAISON.geste) :
+         'eclat'     la matière jaillit là où on touche ;
+         'etoile'    on allume une étoile qui RESTE (24 au plus) — son ciel à soi ;
+         'peinture'  on peint, doigt appuyé : une traînée de bombe d'or qui sèche. */
+    var MODE = SAISON.geste || 'eclat', peint = false, dernierPeint = 0;
+    var horsJeu = function (t) { return t.closest && t.closest('a, button, input, select, textarea, label, summary, [role="button"], [role="radio"], dialog, iframe, video, [contenteditable], .noel-objet'); };
     document.addEventListener('pointerdown', function (e) {
-      if (e.button > 0) return;
-      if (e.target.closest && e.target.closest('a, button, input, select, textarea, label, summary, [role="button"], [role="radio"], dialog, iframe, video, [contenteditable]')) return;
-      var n = SAISON.eclat || 16;
-      for (var i = 0; i < n; i++) parts.push(nait(e.clientX, e.clientY, true));
+      if (e.button > 0 || horsJeu(e.target)) return;
+      /* une zone de jeu (le héros) : ailleurs, on lit et on sélectionne en paix */
+      if (SAISON.zone && !(e.target.closest && e.target.closest(SAISON.zone))) return;
+      if (MODE === 'etoile') { etoileFixe(e.clientX, e.clientY); return; }
+      if (MODE === 'peinture') { peint = { x: e.clientX, y: e.clientY }; bombe(e.clientX, e.clientY, 14); if (SAISON.premierGeste) { SAISON.premierGeste(); SAISON.premierGeste = null; } return; }
+      eclat(e.clientX, e.clientY, SAISON.eclat || 16);
+      if (SAISON.premierGeste) { SAISON.premierGeste(); SAISON.premierGeste = null; }
     }, { passive: true });
+    if (MODE === 'peinture') {
+      document.addEventListener('pointermove', function (e) {
+        if (!peint) return;
+        var t = performance.now(); if (t - dernierPeint < 14) return; dernierPeint = t;
+        /* un geste vif saute des pixels : on remplit le trait entre deux positions */
+        var dx = e.clientX - peint.x, dy = e.clientY - peint.y, d = Math.hypot(dx, dy), pas = Math.max(1, Math.round(d / 7));
+        for (var k = 1; k <= pas; k++) bombe(peint.x + dx * k / pas, peint.y + dy * k / pas, 5);
+        peint = { x: e.clientX, y: e.clientY };
+      }, { passive: true });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) { document.addEventListener(ev, function () { peint = false; }, { passive: true }); });
+    }
     requestAnimationFrame(boucle);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarre); else demarre();

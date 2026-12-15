@@ -335,3 +335,12 @@ dialog.bn-pop.is-depart .bn-pop__billet { opacity: 0; }
 .bn-bande__j--chrono, .bn-tampon--chrono { font-variant-numeric: tabular-nums; min-width: 7.6em; text-align: center; transform: none; }
 .bn-chrono { font-variant-numeric: tabular-nums; color: #fff3d6; }
 .bn-pop__3x { font: 500 .8rem/1.4 var(--font-body); color: rgba(246,234,210,.8); }
+
+/* le jeu du héros : allumer son étoile dans la nuit de Portet */
+.hero { cursor: crosshair; }
+.hero a, .hero button { cursor: pointer; }
+.noel-astuce { position: absolute; z-index: 4; margin: 0; pointer-events: none; transition: opacity .6s, transform .6s; }
+.noel-astuce.is-vu { opacity: 0; transform: translateY(6px); }
+.bp-astuce { left: var(--gutter); bottom: 30px; font: 500 .74rem/1 var(--font-mono); letter-spacing: .06em; color: #fff3d6;
+  padding: .5rem .8rem; border: 1px solid rgba(242,178,74,.5); border-radius: 999px; background: rgba(10,16,32,.55); backdrop-filter: blur(6px); }
+@media (max-width: 760px) { .bp-astuce { display: none; } }
