@@ -343,4 +343,5 @@ dialog.bn-pop.is-depart .bn-pop__billet { opacity: 0; }
 .noel-astuce.is-vu { opacity: 0; transform: translateY(6px); }
 .bp-astuce { left: var(--gutter); bottom: 30px; font: 500 .74rem/1 var(--font-mono); letter-spacing: .06em; color: #fff3d6;
   padding: .5rem .8rem; border: 1px solid rgba(242,178,74,.5); border-radius: 999px; background: rgba(10,16,32,.55); backdrop-filter: blur(6px); }
-@media (max-width: 760px) { .bp-astuce { display: none; } }
+/* téléphone : l'astuce passe en haut du ciel, au-dessus du lettrage — le jeu ne se devine pas seul */
+@media (max-width: 760px) { .bp-astuce { left: 50%; right: auto; bottom: auto; top: 96px; transform: translateX(-50%); font-size: .68rem; white-space: nowrap; } .bp-astuce.is-vu { transform: translate(-50%, -6px); } }
