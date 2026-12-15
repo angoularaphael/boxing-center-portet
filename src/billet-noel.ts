@@ -46,7 +46,7 @@ function billetHTML(): string {
   return `
     <div class="bn-pop__billet">
       <button class="bn-pop__x" type="button" data-fermer aria-label="Fermer le billet de Noël"><span aria-hidden="true">✕</span></button>
-      <div class="bn-pop__visuel"><img src="/noel/ring-sapin-640.webp" srcset="/noel/ring-sapin-640.webp 640w, /noel/ring-sapin-1200.webp 1200w" sizes="(max-width: 760px) 100vw, 760px" width="1200" height="622" alt="" decoding="async" /></div>
+      <div class="bn-pop__visuel"><img src="/noel/ring-sapin-1200.webp" width="1200" height="622" alt="" decoding="async" /></div>
       <div class="bn-pop__corps">
         <p class="bn-pop__sur"><span class="bn-etoile" aria-hidden="true"></span>Le billet de Noël <span class="bn-tampon bn-tampon--chrono" data-noel-chrono>${c.court}</span></p>
         <h2 class="bn-pop__titre" id="bn-pop-titre" data-moi="Prends ta place pour six mois, paie une fois." data-cadeau="Réserve-lui sa place pour six mois.">Prends ta place pour six mois, paie une fois.</h2>

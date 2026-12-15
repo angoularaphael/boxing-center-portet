@@ -378,22 +378,17 @@ html[data-noel] .hero { padding-bottom: clamp(1.2rem, 3vh, 2.2rem); }
 html[data-noel] .hero__hook { font-size: clamp(.95rem, 1.85vw, 1.32rem); }
 html[data-noel] .hero__inner { gap: 1.1rem; }
 
-/* le pop-up : l'image de la campagne en bandeau, en haut, à sa vraie taille ; la perforation passe dessous */
-.bn-pop__billet { grid-template-columns: 1fr; }
-.bn-pop__visuel { min-height: 0; aspect-ratio: 1200 / 470; }
-.bn-pop__visuel::after { background: linear-gradient(180deg, transparent 55%, rgba(10,16,32,.92)); }
-.bn-pop__corps { border-left: 0; border-top: 2px dashed rgba(242,178,74,.5); padding: 1.1rem 1.6rem 1.25rem; }
-.bn-pop__corps::before, .bn-pop__corps::after { top: -8px; bottom: auto; }
-.bn-pop__corps::before { left: -8px; }
-.bn-pop__corps::after { left: auto; right: -8px; }
-.bn-pop .bn-offres { gap: .6rem 2.6rem; }
+/* le pop-up : le billet garde sa forme (image à gauche, perforation, encoches) ;
+   l'image prend plus de place — 46 % au lieu de 37 % — et elle est servie en 1200 px (elle était étirée depuis 640) */
+dialog.bn-pop { width: min(880px, calc(100vw - 32px)); }
+.bn-pop__billet { grid-template-columns: minmax(0, 46%) minmax(0, 1fr); }
+.bn-pop .bn-offres { gap: .6rem 2.2rem; }
 .bn-pop .bn-prix b { font-size: clamp(3rem, 6vw, 4.2rem); }
 .bn-pop .bn-eco b { font-size: 1.3rem; }
 .bn-pop .bn-eco i { font-size: .95rem; }
 .bn-pop__inclus { font-size: .95rem; color: #fff; }
 .bn-pop__inclus::before { content: "✓ "; color: var(--bn-or); font-weight: 700; }
 @media (max-width: 760px) {
-  .bn-pop__corps { border-top: 0; }
   .bn-pop .bn-prix b { font-size: 2.4rem; }
   .bn-pop .bn-eco { margin-top: .25rem; }
   .bn-pop .bn-eco b { font-size: 1rem; }
