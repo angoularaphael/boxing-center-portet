@@ -138,6 +138,7 @@
   /* chaque matière : naissance (x, y du geste ou du ciel) et dessin */
   function nait(x, y, eclat) {
     var p = { x: x, y: y, a: 0, vie: 0, c: PAL[(Math.random() * PAL.length) | 0], r: 0, vr: 0, s: 1, eclat: !!eclat };
+    var TAILLE = SAISON.taille || 1;
     var v = eclat ? rnd(1.2, 3.6) : 0, ang = rnd(0, Math.PI * 2);
     switch (TYPE) {
       case 'braises':
@@ -156,6 +157,7 @@
         p.s = rnd(2.5, 5.5); p.vx = eclat ? Math.cos(ang) * v : rnd(-0.25, 0.25); p.vy = eclat ? Math.sin(ang) * v : rnd(0.45, 1.05);
         p.r = rnd(0, 6.3); p.vr = rnd(-0.08, 0.08); p.duree = eclat ? rnd(80, 140) : 9e9; p.etoile = Math.random() < 0.06;
     }
+    p.s *= TAILLE;
     return p;
   }
   function etoile4(x, y, r) {
@@ -246,7 +248,7 @@
     }
   }
   window.NoelEclat = eclat;
-  var fixes = 0;
+  var fixes = 0, sx0 = scrollX, sy0 = scrollY;
   function etoileFixe(x, y) {
     if (fixes >= 24) { for (var i = 0; i < parts.length; i++) if (parts[i].fixe) { parts.splice(i, 1); break; } fixes--; }
     parts.push({ x: x, y: y, vx: 0, vy: 0, r: 0, vr: 0, vie: 0, duree: 9e9, s: rnd(3.4, 4.8), fixe: true, eclat: true, c: '#fff3d6', naissance: performance.now() });
@@ -269,6 +271,7 @@
     if (t - dernier < 30) return; /* ~33 images/s : assez pour flotter, deux fois moins cher */
     dernier = t;
     ctx.clearRect(0, 0, W, H);
+    var dsx = scrollX - sx0, dsy = scrollY - sy0; sx0 = scrollX; sy0 = scrollY;
     var ciels = 0;
     for (var q = 0; q < parts.length; q++) if (!parts[q].eclat) ciels++;
     /* au départ on remplit tout ; ensuite une ou deux naissances par image, sans à-coup */
@@ -277,10 +280,13 @@
     for (var i = parts.length - 1; i >= 0; i--) {
       var p = parts[i];
       p.vie++; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      /* ce que la main a posé (étoile, peinture, gerbe) est collé à la page : il part avec le héros */
+      if (p.eclat && (dsx || dsy)) { p.x -= dsx; p.y -= dsy; if (p.tour) { p.tour.x -= dsx; p.tour.y -= dsy; } }
       if (p.tour) { var dx = p.x - p.tour.x, dy = p.y - p.tour.y; p.vx += -dy * 0.0016 - dx * 0.0009; p.vy += dx * 0.0016 - dy * 0.0009 + 0.01; }
       else if (p.eclat && !p.fixe && !p.peinture) { p.vy += TYPE === 'braises' || TYPE === 'bokeh' ? -0.01 : 0.04; p.vx *= 0.985; }
       else if (TYPE !== 'braises' && TYPE !== 'bokeh') p.vx += Math.sin((t / 1600) + p.y / 90) * 0.004;
       var hors = p.y > H + 60 || p.y < -80 || p.x < -80 || p.x > W + 80;
+      if (p.fixe) { if (!hors) dessine(p, t); continue; } /* une étoile allumée attend hors champ qu'on remonte */
       if (p.vie > p.duree || hors) { parts.splice(i, 1); continue; }
       dessine(p, t);
     }
@@ -299,17 +305,21 @@
          'eclat'     la matière jaillit là où on touche ;
          'etoile'    on allume une étoile qui RESTE (24 au plus) — son ciel à soi ;
          'peinture'  on peint, doigt appuyé : une traînée de bombe d'or qui sèche. */
-    var MODE = SAISON.geste || 'eclat', peint = false, dernierPeint = 0;
+    var MODE = SAISON.geste || 'eclat', peint = false, dernierPeint = 0, enJeu = false;
     var horsJeu = function (t) { return t.closest && t.closest('a, button, input, select, textarea, label, summary, [role="button"], [role="radio"], dialog, iframe, video, [contenteditable], .noel-objet'); };
     document.addEventListener('pointerdown', function (e) {
       if (e.button > 0 || horsJeu(e.target)) return;
       /* une zone de jeu (le héros) : ailleurs, on lit et on sélectionne en paix */
       if (SAISON.zone && !(e.target.closest && e.target.closest(SAISON.zone))) return;
+      enJeu = !!SAISON.zone; /* sans zone de jeu déclarée, la page entière reste sélectionnable */
       if (MODE === 'etoile') { etoileFixe(e.clientX, e.clientY); return; }
       if (MODE === 'peinture') { peint = { x: e.clientX, y: e.clientY }; bombe(e.clientX, e.clientY, 14); if (SAISON.premierGeste) { SAISON.premierGeste(); SAISON.premierGeste = null; } return; }
       eclat(e.clientX, e.clientY, SAISON.eclat || 16);
       if (SAISON.premierGeste) { SAISON.premierGeste(); SAISON.premierGeste = null; }
     }, { passive: true });
+    /* le geste ne doit ni surligner le titre ni traîner la photo du héros */
+    ['selectstart', 'dragstart'].forEach(function (ev) { document.addEventListener(ev, function (e) { if (enJeu) e.preventDefault(); }); });
+    ['pointerup', 'pointercancel'].forEach(function (ev) { document.addEventListener(ev, function () { enJeu = false; }, { passive: true }); });
     if (MODE === 'peinture') {
       document.addEventListener('pointermove', function (e) {
         if (!peint) return;
