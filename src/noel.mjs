@@ -86,7 +86,9 @@ export function compteNoel(t = Date.now()) {
 export function teteNoel() {
   return `<script>(function(){var d=document.documentElement,f=Date.parse(${JSON.stringify(NOEL_FIN)});if(Date.now()>=f){d.setAttribute("data-noel-fini","");return}d.setAttribute("data-noel","");try{var t=+localStorage.getItem("bcp-noel-bandeau");if(t&&Date.now()-t<864e5)d.setAttribute("data-noel-clos","")}catch(e){}
 document.addEventListener("click",function(e){var x=e.target.closest&&e.target.closest(".bn-bande__x");if(!x)return;d.setAttribute("data-noel-clos","");try{localStorage.setItem("bcp-noel-bandeau",String(Date.now()))}catch(e){}setTimeout(function(){dispatchEvent(new Event("resize"))},30)});
-document.addEventListener("DOMContentLoaded",function(){var p=new Intl.DateTimeFormat("fr-FR",{timeZone:"Europe/Paris",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()).split("/"),n=Math.round((Date.UTC(2026,11,31)-Date.UTC(+p[2],+p[1]-1,+p[0]))/864e5);[].forEach.call(document.querySelectorAll("[data-noel-j]"),function(el){el.textContent=n<=0?"dernier jour":"J-"+n})})})();</script>`;
+document.addEventListener("DOMContentLoaded",function(){var p=new Intl.DateTimeFormat("fr-FR",{timeZone:"Europe/Paris",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()).split("/"),n=Math.round((Date.UTC(2026,11,31)-Date.UTC(+p[2],+p[1]-1,+p[0]))/864e5);[].forEach.call(document.querySelectorAll("[data-noel-j]"),function(el){el.textContent=n<=0?"dernier jour":"J-"+n})})})();</script>
+<script>window.NOEL_SAISON={fin:${JSON.stringify(NOEL_FIN)},matiere:"braises",opacite:.95,nombre:innerWidth<760?22:38,z:79,cadre:function(){var n=document.getElementById("nav");if(!n||n.querySelector(".bp-constellation"))return;var p=new Intl.DateTimeFormat("fr-FR",{timeZone:"Europe/Paris",day:"2-digit",month:"2-digit"}).format(new Date()).split("/"),j=+p[1]===12?+p[0]:31,c=document.createElement("div");c.className="bp-constellation";c.setAttribute("aria-hidden","true");var h="";for(var i=1;i<=31;i++)h+='<i class="'+(i<j?"is-passe":i===j?"is-jour":"")+'" style="--i:'+i+'"></i>';c.innerHTML=h;n.appendChild(c)}};</script>
+<script src="/noel/noel-saison.js?v=2" defer></script>`;
 }
 
 /** La bande du haut : une ligne, refermable, bordée d'une perforation —
@@ -98,7 +100,7 @@ export function bandeNoel() {
     + `<span class="bn-etoile" aria-hidden="true"></span>`
     + `<span class="bn-bande__long">Noël à Portet-sur-Garonne · <b>6 mois 149 €</b> <s aria-hidden="true">250 €</s><span class="sr-only"> au lieu de 250 €</span> · <b>3 mois 99 €</b> <s aria-hidden="true">150 €</s><span class="sr-only"> au lieu de 150 €</span> · badge et inscription compris</span>`
     + `<span class="bn-bande__court">Noël · <b>6 mois ${six.prix} €</b> <s aria-hidden="true">${six.barre} €</s><span class="sr-only"> au lieu de ${six.barre} €, ou 3 mois à ${trois.prix} €</span></span>`
-    + `<span class="bn-bande__j" data-noel-j>jusqu’au 31/12</span><span class="bn-bande__go" aria-hidden="true">→</span></a>`
+    + `<span class="bn-bande__j bn-bande__j--chrono" data-noel-chrono>jusqu’au 31/12</span><span class="bn-bande__go" aria-hidden="true">→</span></a>`
     + `<button class="bn-bande__x" type="button" aria-label="Fermer le bandeau des offres de Noël"><span aria-hidden="true">✕</span></button></div>`;
 }
 
@@ -113,7 +115,7 @@ export function billetNoel(ou, { support = "piege", txt = "", affiche = false, c
   return `<a class="billet billet--noel${affiche ? " billet--affiche" : ""}${compact ? " billet--compact" : ""}" data-noel-seul href="${lienNoel(support, ou)}" target="_blank" rel="noopener" aria-label="${lu}">`
     + (affiche ? `<span class="bn-affiche" aria-hidden="true"><img src="/noel/ring-sapin-640.webp" srcset="/noel/ring-sapin-640.webp 640w, /noel/ring-sapin-1200.webp 1200w" sizes="(min-width: 720px) 300px, 92vw" width="640" height="332" alt="" loading="lazy" decoding="async" /></span>` : "")
     + `<span class="billet__corps">`
-    + `<span class="billet__sur"><span class="bn-etoile" aria-hidden="true"></span>Le billet de Noël · jusqu’au 31/12</span>`
+    + `<span class="billet__sur"><span class="bn-etoile" aria-hidden="true"></span>Le billet de Noël ·&nbsp;<span class="bn-chrono" data-noel-chrono>jusqu’au 31/12</span></span>`
     + `<span class="bn-offres" aria-hidden="true">${prix}</span>`
     + `<span class="billet__cond">${INCLUS}</span>`
     + (txt ? `<span class="billet__txt">${txt}</span>` : "")

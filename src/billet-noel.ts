@@ -34,6 +34,12 @@ export function comptesNoel(): void {
   document.querySelectorAll<HTMLElement>("[data-noel-j]").forEach((e) => { e.textContent = c; });
 }
 
+/* l'échéancier 3x, aux vraies dates (public/noel/noel-saison.js) ; sans lui, la règle écrite */
+const echeancier149 = (): string => {
+  const f = (window as unknown as { NoelEcheancier?: (p: number) => string[] }).NoelEcheancier;
+  return f ? f(149).join(", ") : "49,68 € aujourd’hui, puis 49,66 € à 30 et 60 jours";
+};
+
 function billetHTML(): string {
   const c = compteNoel();
   const offres = OFFRES_NOEL.map((o) => `<span class="bn-offre"><span class="bn-offre__d">${o.duree}</span>${prixNoel(o)}<span class="bn-pop__eco">${o.eco}</span></span>`).join("");
@@ -42,7 +48,7 @@ function billetHTML(): string {
       <button class="bn-pop__x" type="button" data-fermer aria-label="Fermer le billet de Noël"><span aria-hidden="true">✕</span></button>
       <div class="bn-pop__visuel"><img src="/noel/ring-sapin-640.webp" srcset="/noel/ring-sapin-640.webp 640w, /noel/ring-sapin-1200.webp 1200w" sizes="290px" width="640" height="332" alt="" decoding="async" /></div>
       <div class="bn-pop__corps">
-        <p class="bn-pop__sur"><span class="bn-etoile" aria-hidden="true"></span>Le billet de Noël <span class="bn-tampon">${c.court}</span></p>
+        <p class="bn-pop__sur"><span class="bn-etoile" aria-hidden="true"></span>Le billet de Noël <span class="bn-tampon bn-tampon--chrono" data-noel-chrono>${c.court}</span></p>
         <h2 class="bn-pop__titre" id="bn-pop-titre" data-moi="Prends ta place pour six mois, paie une fois." data-cadeau="Réserve-lui sa place pour six mois.">Prends ta place pour six mois, paie une fois.</h2>
         <div class="bn-pop__pour" role="radiogroup" aria-label="Pour qui ?">
           <button type="button" role="radio" aria-checked="true" data-pour="pour-moi">Pour moi</button>
@@ -50,6 +56,7 @@ function billetHTML(): string {
         </div>
         <span class="bn-offres">${offres}</span>
         <p class="bn-pop__inclus">${INCLUS} · <span data-moi="aucun prélèvement ensuite." data-cadeau="le billet à son nom, son badge à l’accueil du 61 route d’Espagne.">aucun prélèvement ensuite.</span></p>
+        <p class="bn-pop__3x">En 3x par carte, les 6 mois : ${echeancier149()}</p>
         <a class="bn-pop__go" href="${lienNoel("popup", "pour-moi")}" target="_blank" rel="noopener">${BOUTON_NOEL} <span aria-hidden="true">→</span></a>
         <p class="bn-pop__pied">${PAIEMENT}. Sans engagement, toute l’année : <a href="/tarifs/">Étudiant 36,99 €, Adulte 44,99 € les 4 semaines</a>.</p>
         <p class="bn-pop__serie" aria-hidden="true">BCP · Portet · hiver 26 · N° 14900 / 9900</p>

@@ -1,0 +1,242 @@
+/* =====================================================================
+   NOËL — LA SAISON (moteur commun, une copie par site, réglée en tête)
+
+   Ce fichier habille un site entier pour Noël, comme la boutique habille
+   le sien — sans lui reprendre un seul objet. La boutique pose des
+   ampoules, de la neige ronde et un cadeau rouge ; chaque club reçoit
+   ICI sa propre matière, tirée de son identité :
+     · braises    (Portet)        des braises montent et se figent en étoiles
+     · pochoir    (Minimes)       des étoiles découpées au pochoir tombent
+     · bokeh      (Saint-Cyprien) des lumières floues dérivent sur la fresque
+     · cristaux   (Ramonville)    des flocons à huit branches, comme l'octogone
+     · paillettes (États-Unis)    des paillettes d'or tournent, une étoile passe
+   Quatre couches, réglées par site (SAISON, plus bas) :
+     1. le ciel : un canevas sur toute la fenêtre, sous la barre et les
+        fenêtres, qui ne prend jamais un clic ;
+     2. le geste : toucher le fond de la page fait jaillir la matière du
+        site à cet endroit (jamais sur un lien, un bouton, un champ) ;
+     3. le cadre : l'ornement posé sous la barre (donné par le site) ;
+     4. le chrono : chaque [data-noel-chrono] compte à la seconde jusqu'au
+        31/12 à 23 h 59 59 (heure de Paris) — le dernier round de l'année.
+   Coûts tenus : 40 particules sur téléphone, 70 sur ordinateur ; le
+   canevas dort onglet caché ; rien ne bouge en prefers-reduced-motion
+   (le chrono, lui, compte toujours). Après l'heure : tout s'éteint.
+   ===================================================================== */
+(function () {
+  'use strict';
+  var SAISON = window.NOEL_SAISON || {};
+  /* la date de fin vient du site (sa constante unique), jamais d'ici */
+  var FIN = Date.parse(SAISON.fin);
+  if (!(Date.now() < FIN)) return;
+  var TYPE = SAISON.matiere || 'paillettes';
+  var reduit = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var tactile = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+
+  /* ------------------------------ le chrono ------------------------------ */
+  var deux = function (n) { return (n < 10 ? '0' : '') + n; };
+  function chrono() {
+    var r = Math.max(0, FIN - Date.now());
+    var j = Math.floor(r / 864e5), h = Math.floor(r / 36e5) % 24, m = Math.floor(r / 6e4) % 60, s = Math.floor(r / 1e3) % 60;
+    var els = document.querySelectorAll('[data-noel-chrono]');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      var u = el.querySelectorAll('[data-u]');
+      if (u.length) {
+        for (var k = 0; k < u.length; k++) {
+          var t = u[k].getAttribute('data-u');
+          var v = t === 'j' ? String(j) : t === 'h' ? deux(h) : t === 'm' ? deux(m) : deux(s);
+          if (u[k].textContent !== v) u[k].textContent = v;
+        }
+      } else {
+        el.textContent = j + ' j ' + deux(h) + ':' + deux(m) + ':' + deux(s);
+      }
+      if (!el.hasAttribute('aria-label')) el.setAttribute('aria-label', 'Fin des offres dans ' + j + ' jours et ' + h + ' heures');
+    }
+    if (r === 0) document.documentElement.setAttribute('data-noel-fini', '');
+  }
+  chrono();
+  setInterval(chrono, 1000);
+
+  /* ------------------- l'échéancier 3x (les vraies dates) -------------------
+     La boutique : une échéance aujourd'hui, puis une tous les 30 jours. 149 € →
+     49,68 € puis 2 × 49,66 € ; 99 € → 3 × 33 €. [data-noel-3x="149"] reçoit
+     « 49,68 € aujourd'hui, 49,66 € le 14 janv., 49,66 € le 13 févr. ». */
+  var MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+  function euros(c) { return (c / 100).toFixed(2).replace('.', ',') + ' €'; }
+  function echeancier(prix) {
+    var total = prix * 100, part = Math.floor(total / 3), premiere = total - 2 * part;
+    var jour = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()).split('/');
+    var base = Date.UTC(+jour[2], +jour[1] - 1, +jour[0]);
+    var date = function (n) { var d = new Date(base + n * 864e5); return d.getUTCDate() + ' ' + MOIS[d.getUTCMonth()]; };
+    return [euros(premiere) + ' aujourd’hui', euros(part) + ' le ' + date(30), euros(part) + ' le ' + date(60)];
+  }
+  window.NoelEcheancier = echeancier;
+  [].forEach.call(document.querySelectorAll('[data-noel-3x]'), function (el) {
+    el.textContent = echeancier(+el.getAttribute('data-noel-3x')).join(', ');
+  });
+
+  /* ------------------------------- le cadre -------------------------------
+     Posé tout de suite, puis reposé après le chargement : certains sites
+     réécrivent leur barre au démarrage (le cadre doit y survivre). Chaque
+     cadre vérifie qu'il n'est pas déjà là. */
+  function cadre() {
+    if (typeof SAISON.cadre !== 'function' || document.documentElement.hasAttribute('data-noel-fini')) return;
+    try { SAISON.cadre(); } catch (e) { /* le cadre est un ornement : il ne casse rien */ }
+  }
+  cadre();
+  document.addEventListener('DOMContentLoaded', cadre);
+  addEventListener('load', function () { cadre(); setTimeout(cadre, 1200); });
+
+  if (reduit) return;
+
+  /* -------------------------------- le ciel -------------------------------- */
+  var cv = document.createElement('canvas');
+  cv.className = 'noel-ciel';
+  cv.setAttribute('aria-hidden', 'true');
+  cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:' + (SAISON.z || 70);
+  var ctx = cv.getContext('2d');
+  if (!ctx) return;
+  var dpr = Math.min(window.devicePixelRatio || 1, 2), W = 0, H = 0;
+  function taille() { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  var MAX = (SAISON.nombre || (tactile || innerWidth < 760 ? 40 : 70));
+  var parts = [];
+  var rnd = function (a, b) { return a + Math.random() * (b - a); };
+  var PAL = SAISON.couleurs || ['#ffffff', '#f2b24a'];
+  var OP = SAISON.opacite || 1; /* la matière ne doit jamais gêner la lecture : réglée par site */
+
+  /* chaque matière : naissance (x, y du geste ou du ciel) et dessin */
+  function nait(x, y, eclat) {
+    var p = { x: x, y: y, a: 0, vie: 0, c: PAL[(Math.random() * PAL.length) | 0], r: 0, vr: 0, s: 1, eclat: !!eclat };
+    var v = eclat ? rnd(1.2, 3.6) : 0, ang = rnd(0, Math.PI * 2);
+    switch (TYPE) {
+      case 'braises':
+        p.s = rnd(1, 2.4); p.vx = eclat ? Math.cos(ang) * v : rnd(-0.15, 0.15); p.vy = eclat ? Math.sin(ang) * v - 0.6 : rnd(-0.9, -0.4);
+        p.duree = rnd(260, 520); p.etoile = rnd(0.4, 0.7); p.c = Math.random() < 0.7 ? '#ffb347' : '#ff7a2f'; break;
+      case 'pochoir':
+        p.s = rnd(5, 11); p.vx = eclat ? Math.cos(ang) * v : rnd(-0.2, 0.2); p.vy = eclat ? Math.sin(ang) * v : rnd(0.35, 0.9);
+        p.r = rnd(0, 6.3); p.vr = rnd(-0.02, 0.02); p.duree = eclat ? rnd(90, 150) : 9e9; p.plein = Math.random() < 0.55; break;
+      case 'bokeh':
+        p.s = rnd(8, 26); p.vx = eclat ? Math.cos(ang) * v * 0.6 : rnd(-0.12, 0.12); p.vy = eclat ? Math.sin(ang) * v * 0.6 : rnd(-0.25, -0.06);
+        p.duree = eclat ? rnd(90, 160) : rnd(500, 900); break;
+      case 'cristaux':
+        p.s = rnd(4, 10); p.vx = eclat ? Math.cos(ang) * v : rnd(-0.18, 0.18); p.vy = eclat ? Math.sin(ang) * v : rnd(0.3, 0.75);
+        p.r = rnd(0, 6.3); p.vr = rnd(-0.012, 0.012); p.duree = eclat ? rnd(90, 150) : 9e9; break;
+      default: /* paillettes */
+        p.s = rnd(2.5, 5.5); p.vx = eclat ? Math.cos(ang) * v : rnd(-0.25, 0.25); p.vy = eclat ? Math.sin(ang) * v : rnd(0.45, 1.05);
+        p.r = rnd(0, 6.3); p.vr = rnd(-0.08, 0.08); p.duree = eclat ? rnd(80, 140) : 9e9; p.etoile = Math.random() < 0.06;
+    }
+    return p;
+  }
+  function etoile4(x, y, r) {
+    ctx.beginPath();
+    ctx.moveTo(x, y - r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.quadraticCurveTo(x, y, x, y + r);
+    ctx.quadraticCurveTo(x, y, x - r, y); ctx.quadraticCurveTo(x, y, x, y - r); ctx.fill();
+  }
+  function etoile5(x, y, r, rot, plein) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.beginPath();
+    for (var i = 0; i < 10; i++) { var rr = i % 2 ? r * 0.45 : r, a = i * Math.PI / 5 - Math.PI / 2; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+    ctx.closePath();
+    if (plein) ctx.fill(); else { ctx.lineWidth = 1.4; ctx.stroke(); }
+    ctx.restore();
+  }
+  function flocon8(x, y, r, rot) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.lineWidth = 1.1; ctx.beginPath();
+    for (var i = 0; i < 8; i++) {
+      var a = i * Math.PI / 4, cx = Math.cos(a), sy = Math.sin(a);
+      ctx.moveTo(0, 0); ctx.lineTo(cx * r, sy * r);
+      var b = r * 0.55, br = r * 0.28; /* les deux barbes de chaque branche */
+      ctx.moveTo(cx * b, sy * b); ctx.lineTo(cx * b + Math.cos(a + 0.7) * br, sy * b + Math.sin(a + 0.7) * br);
+      ctx.moveTo(cx * b, sy * b); ctx.lineTo(cx * b + Math.cos(a - 0.7) * br, sy * b + Math.sin(a - 0.7) * br);
+    }
+    ctx.stroke(); ctx.restore();
+  }
+  function dessine(p, t) {
+    var k = p.vie / p.duree;
+    switch (TYPE) {
+      case 'braises': {
+        /* la braise monte ; passé son seuil, elle se fige et devient étoile */
+        if (k < p.etoile) {
+          ctx.globalAlpha = Math.min(1, p.vie / 30) * 0.85 * OP;
+          ctx.shadowBlur = 8; ctx.shadowColor = p.c; ctx.fillStyle = p.c;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, 6.3); ctx.fill();
+        } else {
+          p.vx *= 0.9; p.vy *= 0.9;
+          var tw = 0.55 + 0.45 * Math.sin(t / 180 + p.x);
+          ctx.globalAlpha = Math.max(0, (1 - k) / (1 - p.etoile)) * tw * OP;
+          ctx.shadowBlur = 10; ctx.shadowColor = '#ffe2a0'; ctx.fillStyle = '#fff3d6';
+          etoile4(p.x, p.y, p.s * 3.2);
+        }
+        break;
+      }
+      case 'pochoir':
+        ctx.globalAlpha = (p.eclat ? 1 - k : 0.75) * OP; ctx.shadowBlur = 0;
+        ctx.fillStyle = p.c; ctx.strokeStyle = p.c; etoile5(p.x, p.y, p.s, p.r, p.plein); break;
+      case 'bokeh': {
+        var al = Math.sin(Math.min(1, k) * Math.PI) * (p.eclat ? 0.55 : 0.28);
+        var g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.s);
+        g.addColorStop(0, p.c); g.addColorStop(0.55, p.c); g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.globalAlpha = al * OP; ctx.shadowBlur = 0; ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, 6.3); ctx.fill(); break;
+      }
+      case 'cristaux':
+        ctx.globalAlpha = (p.eclat ? 1 - k : 0.7) * OP; ctx.shadowBlur = 4; ctx.shadowColor = '#cfe8ff';
+        ctx.strokeStyle = p.c; flocon8(p.x, p.y, p.s, p.r); break;
+      default: {
+        var flip = Math.abs(Math.cos(p.r));
+        ctx.globalAlpha = (p.eclat ? 1 - k : 0.9) * OP; ctx.shadowBlur = p.etoile ? 8 : 0; ctx.shadowColor = '#ffd77a'; ctx.fillStyle = p.c;
+        if (p.etoile) etoile5(p.x, p.y, p.s * 1.8, p.r * 0.2, true);
+        else { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillRect(-p.s / 2, -p.s * flip / 2, p.s, Math.max(0.6, p.s * flip)); ctx.restore(); }
+      }
+    }
+  }
+  var premiers = true;
+  function ciel() { /* une particule naît dans le ciel, au bon bord selon la matière ;
+                       au premier remplissage, elles sont déjà partout (pas de vague) */
+    var monte = TYPE === 'braises' || TYPE === 'bokeh';
+    var p = nait(rnd(0, W), monte ? H + rnd(0, 40) : rnd(-60, -10), false);
+    if (TYPE === 'bokeh' || TYPE === 'braises') p.y = rnd(H * 0.3, H + 30);
+    if (premiers) { p.y = rnd(0, H); p.vie = TYPE === 'braises' || TYPE === 'bokeh' ? rnd(0, p.duree * 0.5) : 0; }
+    return p;
+  }
+  var actif = true, dernier = 0;
+  function boucle(t) {
+    if (!actif) return;
+    requestAnimationFrame(boucle);
+    if (t - dernier < 30) return; /* ~33 images/s : assez pour flotter, deux fois moins cher */
+    dernier = t;
+    ctx.clearRect(0, 0, W, H);
+    var ciels = 0;
+    for (var q = 0; q < parts.length; q++) if (!parts[q].eclat) ciels++;
+    /* au départ on remplit tout ; ensuite une ou deux naissances par image, sans à-coup */
+    for (var n = premiers ? MAX - ciels : Math.min(2, MAX - ciels); n > 0; n--) parts.push(ciel());
+    premiers = false;
+    for (var i = parts.length - 1; i >= 0; i--) {
+      var p = parts[i];
+      p.vie++; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      if (p.eclat) { p.vy += TYPE === 'braises' || TYPE === 'bokeh' ? -0.01 : 0.04; p.vx *= 0.985; }
+      else if (TYPE !== 'braises' && TYPE !== 'bokeh') p.vx += Math.sin((t / 1600) + p.y / 90) * 0.004;
+      var hors = p.y > H + 60 || p.y < -80 || p.x < -80 || p.x > W + 80;
+      if (p.vie > p.duree || hors) { parts.splice(i, 1); continue; }
+      dessine(p, t);
+    }
+    ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+  }
+  function demarre() {
+    taille();
+    document.body.appendChild(cv);
+    addEventListener('resize', taille);
+    document.addEventListener('visibilitychange', function () {
+      actif = !document.hidden;
+      if (actif) requestAnimationFrame(boucle);
+    });
+    /* le geste : le fond de la page répond au doigt, jamais un lien ni un champ */
+    document.addEventListener('pointerdown', function (e) {
+      if (e.button > 0) return;
+      if (e.target.closest && e.target.closest('a, button, input, select, textarea, label, summary, [role="button"], [role="radio"], dialog, iframe, video, [contenteditable]')) return;
+      var n = SAISON.eclat || 16;
+      for (var i = 0; i < n; i++) parts.push(nait(e.clientX, e.clientY, true));
+    }, { passive: true });
+    requestAnimationFrame(boucle);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarre); else demarre();
+})();

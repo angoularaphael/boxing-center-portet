@@ -312,3 +312,26 @@ dialog.bn-pop.is-depart .bn-pop__billet { opacity: 0; }
 .bcp-chat__action.bcp-chat__action--noel { color: var(--bn-or); border-color: rgba(242,178,74,.65);
   background: linear-gradient(160deg, #16264a, var(--bn-nuit)); }
 .bcp-chat__action.bcp-chat__action--noel:hover { border-color: var(--bn-or-hi); color: var(--bn-or-hi); }
+
+/* =====================================================================
+   LA SAISON (15/12) — public/noel/noel-saison.js
+   Les braises montent et se figent en étoiles sur tout le site ; sous la
+   barre, la constellation de décembre : une étoile par jour, celles des
+   jours passés allumées d'or, celle d'aujourd'hui qui palpite. Le jour où
+   elle s'allume toute, la cloche sonne.
+   ===================================================================== */
+.bp-constellation { position: absolute; left: var(--gutter); right: var(--gutter); bottom: -6px; height: 12px;
+  display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
+.bp-constellation::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px;
+  background: linear-gradient(90deg, rgba(242,178,74,.55), rgba(242,178,74,.35) 50%, rgba(174,188,207,.18)); }
+.bp-constellation i { position: relative; width: 7px; height: 7px; background: #4a5a78;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
+.bp-constellation i.is-passe { background: #f2b24a; filter: drop-shadow(0 0 3px rgba(242,178,74,.8)); }
+.bp-constellation i.is-jour { width: 13px; height: 13px; background: #fff3d6; animation: bpJour 1.8s ease-in-out infinite; }
+@keyframes bpJour { 50% { transform: scale(1.35) rotate(45deg); filter: drop-shadow(0 0 6px #f2b24a); } }
+@media (prefers-reduced-motion: reduce) { .bp-constellation i.is-jour { animation: none; } }
+
+/* les secondes qui tombent : dans la bande, les billets et le pop-up */
+.bn-bande__j--chrono, .bn-tampon--chrono { font-variant-numeric: tabular-nums; min-width: 7.6em; text-align: center; transform: none; }
+.bn-chrono { font-variant-numeric: tabular-nums; color: #fff3d6; }
+.bn-pop__3x { font: 500 .8rem/1.4 var(--font-body); color: rgba(246,234,210,.8); }
