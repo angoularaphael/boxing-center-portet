@@ -71,7 +71,7 @@ export function compteNoel(t = Date.now()) {
   const n = joursRestants(t);
   return n <= 0
     ? { court: "dernier jour", long: "Dernier jour : le billet se ferme ce soir à minuit" }
-    : { court: `J-${n}`, long: `Encore ${n + 1} jours pour le prendre` };
+    : { court: `J-${n}`, long: n === 1 ? "Encore un jour : le billet se ferme demain soir" : `Encore ${n} jours pour le prendre` };
 }
 
 /* ========================= CE QUE LE BUILD CUIT =========================
