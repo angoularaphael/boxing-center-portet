@@ -24,6 +24,9 @@ export const BANDEAUX = {
 };
 
 export function bandeauStage(cle) {
+  /* Le stage de la Toussaint (26–31 octobre 2026) est passé : plus aucun bandeau (Eddy, 17/12 :
+     « TAKE OUT THE VACANCES DES BOXEURS SECTION »). Le texte reste ci-dessus pour le prochain stage. */
+  if (Date.now() > Date.parse("2026-10-31T18:00:00+01:00")) return "";
   const b = BANDEAUX[cle];
   if (!b) return "";
   const id = `stage-vacances-${cle.split("/").pop()}`;
