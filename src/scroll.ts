@@ -62,6 +62,13 @@ export function initScroll() {
   return lenis;
 }
 
+/** Le défilement doux s'arrête tant qu'une fenêtre est ouverte (le billet de Noël, 17/12) :
+    sinon la molette faisait défiler la page derrière elle. */
+export function figerDefilement(oui: boolean): void {
+  if (!lenis) return;
+  if (oui) lenis.stop(); else lenis.start();
+}
+
 export function scrollToTop(smooth = false) {
   if (lenis) {
     lenis.scrollTo(0, { immediate: !smooth });

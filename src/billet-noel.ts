@@ -14,6 +14,7 @@
      douce (ses scripts en ligne ne jouent pas).
    · MINUIT LE 31 : la page ouverte s'éteint d'elle-même.
    ===================================================================== */
+import { figerDefilement } from "./scroll";
 import { offreNoel, NOEL_FIN, OFFRES_NOEL, BOUTON_NOEL, INCLUS, PAIEMENT, lienNoel, prixNoel, ecoNoel, compteNoel } from "./noel.mjs";
 
 const CLE = "bcp-noel-billet";
@@ -68,6 +69,7 @@ function ouvrir(plaque: HTMLElement | null): void {
   if (document.querySelector("dialog.bn-pop")) return;
   const d = document.createElement("dialog");
   d.className = "bn-pop";
+  d.setAttribute("data-lenis-prevent", "");
   d.setAttribute("aria-labelledby", "bn-pop-titre");
   d.setAttribute("aria-modal", "true");
   d.innerHTML = billetHTML();
@@ -98,6 +100,7 @@ function ouvrir(plaque: HTMLElement | null): void {
   d.querySelector("[data-fermer]")!.addEventListener("click", fermer);
   d.addEventListener("click", (e) => { if (e.target === d) fermer(); }); /* clic sur le voile */
   d.addEventListener("close", () => {
+    figerDefilement(false);
     plaque?.classList.remove("bn-cachee");
     setTimeout(() => d.remove(), 300);
   });
@@ -105,6 +108,7 @@ function ouvrir(plaque: HTMLElement | null): void {
   /* L'assistant ne se présente plus pendant cette visite : un seul appel à la fois. */
   try { sessionStorage.setItem("bcp-chat-auto", "1"); } catch { /* rien */ }
   marquerVu();
+  figerDefilement(true);
   d.showModal();
   d.querySelector<HTMLElement>('[data-pour="pour-moi"]')?.focus();
 

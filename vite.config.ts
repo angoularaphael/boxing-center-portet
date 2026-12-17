@@ -4,7 +4,7 @@ import { readFileSync } from "fs";
 import { roleHtml } from "./src/role-liens.mjs";
 import { NAV, PIED_INFOS } from "./src/nav.mjs";
 import { prixHtml, prixSchema } from "./src/prix.mjs";
-import { offreNoel, teteNoel, bandeNoel, billetNoel, jsonLdNoel, navNoel, lienNoel, cartesNoelGrille, boutonNoel, PHRASES_NOEL, TARIFS_DD_NOEL, TARIFS_HORS_NOEL, nb } from "./src/noel.mjs";
+import { offreNoel, teteNoel, bandeNoel, billetNoel, jsonLdNoel, navNoel, lienNoel, cartesNoelGrille, boutonNoel, PHRASES_NOEL, TARIFS_DD_NOEL, nb } from "./src/noel.mjs";
 
 const page = (p: string) => resolve(__dirname, p);
 
@@ -145,7 +145,7 @@ function seoBakePlugin() {
             const cta = t.href
               ? `<a class="btn ${t.feature ? "btn--primary" : "btn--ghost"} tarif__cta" href="${esc(t.href)}" target="_blank" rel="noopener">${esc(t.cta || "Je choisis cette formule")}</a>`
               : "";
-            return `<div class="tarif ${t.feature ? "tarif--feature" : ""}" id="${ancre(t.name)}"${TARIFS_HORS_NOEL.includes(t.name) ? " data-hors-noel" : ""} data-reveal>${badge}`
+            return `<div class="tarif ${t.feature ? "tarif--feature" : ""}" id="${ancre(t.name)}" data-reveal>${badge}`
               + `<span class="tarif__name">${esc(t.name)}</span>`
               + `<span class="tarif__price">${prixHtml(t.price, esc)}<small> ${esc(t.unit || "")}</small></span>`
               + `<p class="tarif__note">${esc(t.note || "")}</p>${cta}</div>`;
@@ -416,7 +416,7 @@ const ENCARTS_NOEL: Record<string, { txt: string; amorce?: string }> = {
    marque [data-hors-noel] pour s'effacer jusqu'au 31 à minuit. */
 const H2_RING_NOEL = `<span aria-hidden="true">149<small class="cts">€</small> ou 99<small class="cts">€</small>.</span><span class="sr-only">149 € ou 99 €.</span> <span class="tint">Payés une fois.</span>`;
 function phraseNoel(html: string, morceau: string, noel: string, mode: string, cle: string): string {
-  noel = nb(noel);
+  noel = nb(noel).replace(/<strong>([\s\S]*?)<\/strong>/g, (_, t) => `<a class="bn-lien" href="${lienNoel("phrase", cle)}" target="_blank" rel="noopener"><strong>${t}</strong></a>`);
   /* les espaces insécables (36,99 € des pages générées) comptent comme des espaces : même longueur, mêmes positions */
   const i = html.replace(/[\u00a0\u202f]/g, " ").indexOf(morceau.replace(/[\u00a0\u202f]/g, " "));
   if (i < 0) { console.warn(`[bcp-noel] ${cle} : phrase introuvable « ${morceau.slice(0, 48)} »`); return html; }
@@ -438,7 +438,7 @@ function saisonSeule(html: string, key: string): string {
   for (const [cle, morceau, noel, mode] of PHRASES_NOEL) if (cle === key) html = phraseNoel(html, morceau, noel, mode, cle);
   if (key === "home") html = phraseNoel(html, '36<small class="cts">€99</small> ou 44<small class="cts">€99</small>', H2_RING_NOEL, "remplace", key);
   /* /tarifs/ : l'amorce qui annonçait la paire d'or */
-  html = html.replace('<p class="amorce">Pour commencer, deux abonnements', '<p class="amorce" data-hors-noel>Pour commencer, deux abonnements');
+  /* /tarifs/ garde l'amorce et la paire d'or, derrière le billet de Noël (Eddy, 17/12 au soir) */
   /* les blocs de fin : le bouton de Noël devant les deux boutons d'or (cachés jusqu'au 31) */
   for (let pos = 0; ;) {
     const c = html.indexOf('<div class="cta-block', pos);
@@ -455,9 +455,8 @@ function saisonSeule(html: string, key: string): string {
   html = html.replace(/<a class="tarif( tarif--feature)?" href="\/tarifs\/#tarif-(etudiants|adulte|comptant)"/g, (m) => m.replace("<a ", "<a data-hors-noel "));
   /* l'accueil et /tarifs/ : la grille cuite par seoBakePlugin */
   if (/<div class="tarifs" id="tarifs-grid"/.test(html)) {
-    let comptant = "";
-    try { comptant = (JSON.parse(readFileSync(page("src/content.json"), "utf8")).tarifs || []).find((t: { name: string }) => t.name === "Comptant")?.href || ""; } catch { /* rien */ }
-    html = html.replace(/(<div class="tarifs" id="tarifs-grid"[^>]*>)/, (m) => m + cartesNoelGrille(key, comptant));
+    /* Noël en tête ; les offres courantes restent derrière (Eddy, 17/12 au soir) */
+    html = html.replace(/(<div class="tarifs" id="tarifs-grid"[^>]*>)/, (m) => m + cartesNoelGrille(key));
   }
   return html;
 }

@@ -532,3 +532,20 @@ html[data-noel] .tarifs:has(> .bn-tarif) > .tarif--noel:not(.bn-tarif--roi) { gr
 /* la bande au plus étroit : l'étoile dit Noël, le prix barré reste entier */
 @media (max-width: 420px) { .bn-bande__noel { display: none; } }
 @media (max-width: 420px) { .btn.bn-go { font-size: .82rem; padding-inline: 1rem; } .btn.bn-go .bn-etoile { display: none; } }
+/* LA PAGE DES TARIFS ET LA GRILLE DE L'ACCUEIL GARDENT TOUT (Eddy, 17/12 au soir : « they should still be in
+   the tarrif page and tarrifs section of the home page ») : Noël en tête, la paire d'or et les boutons courants derrière. */
+html[data-noel] body[data-page="tarifs"] main .billets { display: grid !important; }
+html[data-noel] body[data-page="tarifs"] main .btn--saison { display: inline-flex !important; }
+/* la grille pendant Noël, sept cartes : les deux de nuit (7 + 5), étudiant / adulte / comptant (4 + 4 + 4), enfants et baby (6 + 6) */
+html[data-noel] .tarifs:has(> .bn-tarif) > #tarif-enfants-ados, html[data-noel] .tarifs:has(> .bn-tarif) > #tarif-baby-boxe { grid-column: span 6; }
+@media (max-width: 1080px) { html[data-noel] .tarifs:has(> .bn-tarif) > .tarif:not(.tarif--noel) { grid-column: span 6; } }
+@media (max-width: 720px) { html[data-noel] .tarifs:has(> .bn-tarif) > .tarif:not(.tarif--noel), html[data-noel] .tarifs:has(> .bn-tarif) > #tarif-enfants-ados, html[data-noel] .tarifs:has(> .bn-tarif) > #tarif-baby-boxe { grid-column: auto; } }
+/* le morceau souligné d'or est un lien vers la page de Noël de la boutique */
+a.bn-lien { color: inherit; text-decoration: none; border-radius: 3px; }
+a.bn-lien strong { transition: text-decoration-thickness .2s, text-underline-offset .2s, color .2s; }
+a.bn-lien:hover strong { text-decoration-thickness: 4px; text-underline-offset: .26em; }
+a.bn-lien:focus-visible { outline: 2px solid var(--bn-or); outline-offset: 3px; }
+a.bn-lien::after { content: "↗"; display: inline-block; margin-left: .2em; font-size: .78em; color: var(--bn-or); transition: transform .2s; }
+a.bn-lien:hover::after { transform: translate(2px, -2px); }
+/* /tarifs/ : l'amorce de la paire d'or respire sous le billet de Noël */
+.billet--noel + .amorce { margin-top: clamp(2rem, 4vw, 2.8rem); }
