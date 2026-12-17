@@ -177,4 +177,6 @@ export function monterVitrineNoel(plaque: HTMLElement): void {
   document.addEventListener("visibilitychange", () => { if (document.hidden && ouverte) fermer(); });
   document.addEventListener("bcp:noel-fini", () => { fermer(true); v.remove(); }, { once: true });
   if (etaitIn) attente = window.setTimeout(essayer, PREMIER);
+  /* les deux affiches se chargent avant la première vitrine : elle ne s'ouvre jamais sur un cadre vide */
+  window.setTimeout(() => OFFRES_NOEL.forEach((o) => { const im = new Image(); im.decoding = "async"; im.src = `${VUES[o.cle].img}-720.webp`; }), 2500);
 }
