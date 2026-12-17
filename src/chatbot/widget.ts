@@ -20,6 +20,8 @@ type Msg = { role: "bot" | "user"; text: string; html?: boolean; actions?: Actio
 /** Clés → boutons (labels personnalisables : « clé:Label » pour les réponses non-FR). */
 function resolveActions(keys: string[]): ActionDef[] {
   const out: ActionDef[] = [];
+  /* SAISON SEULE (17/12) : hors de la page Tarifs, l'étudiant et l'adulte cèdent leur bouton à Noël jusqu'au 31 */
+  if (offreNoel() && !/^\/tarifs\/?$/.test(location.pathname)) keys = keys.map((k) => (/^(etudiant|adulte)\b/.test(k) ? "noel" : k));
   for (const k of keys) {
     const [key, ...rest] = k.split(":");
     const def = ACTIONS[key.trim()];
