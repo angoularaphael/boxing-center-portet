@@ -417,12 +417,16 @@ const ENCARTS_NOEL: Record<string, { txt: string; amorce?: string }> = {
 const H2_RING_NOEL = `<span aria-hidden="true">149<small class="cts">€</small> ou 99<small class="cts">€</small>.</span><span class="sr-only">149 € ou 99 €.</span> <span class="tint">Payés une fois.</span>`;
 function phraseNoel(html: string, morceau: string, noel: string, mode: string, cle: string): string {
   noel = nb(noel).replace(/<strong>([\s\S]*?)<\/strong>/g, (_, t) => `<a class="bn-lien" href="${lienNoel("phrase", cle)}" target="_blank" rel="noopener"><strong>${t}</strong></a>`);
-  /* les espaces insécables (36,99 € des pages générées) comptent comme des espaces : même longueur, mêmes positions */
-  const i = html.replace(/[\u00a0\u202f]/g, " ").indexOf(morceau.replace(/[\u00a0\u202f]/g, " "));
+  /* les espaces insécables (36,99 € des pages générées) comptent comme des espaces : même longueur, mêmes positions.
+     On cherche dans <body> seulement : la même réponse vit aussi dans le JSON-LD de la FAQ, en tête de page, où la
+     phrase de Noël ne trouvait aucun paragraphe et renonçait sans rien dire (FAQ restées sans Noël jusqu'au 17/12). */
+  const corps = Math.max(0, html.indexOf("<body"));
+  const i = html.replace(/[\u00a0\u202f]/g, " ").indexOf(morceau.replace(/[\u00a0\u202f]/g, " "), corps);
   if (i < 0) { console.warn(`[bcp-noel] ${cle} : phrase introuvable « ${morceau.slice(0, 48)} »`); return html; }
-  const ouvertures = [...html.slice(0, i).matchAll(/<(p|h2|dd)\b[^>]*>/g)];
+  const ouvertures = [...html.slice(corps, i).matchAll(/<(p|h2|dd)\b[^>]*>/g)];
   const o = ouvertures[ouvertures.length - 1];
-  if (!o || o.index === undefined) return html;
+  if (!o || o.index === undefined) { console.warn(`[bcp-noel] ${cle} : aucun paragraphe autour de « ${morceau.slice(0, 48)} »`); return html; }
+  o.index += corps;
   const tag = o[1], debut = o.index, finOuv = debut + o[0].length, fin = html.indexOf(`</${tag}>`, i);
   if (fin < 0) return html;
   if (mode === "devant") return html.slice(0, finOuv) + `<span class="bn-phrase" data-noel-seul>${noel}</span> ` + html.slice(finOuv);
