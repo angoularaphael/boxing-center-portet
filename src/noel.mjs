@@ -31,6 +31,10 @@
 export const NOEL_FIN = "2026-12-31T23:59:59+01:00";
 const FIN = Date.parse(NOEL_FIN);
 
+/** « 149 € », « 6 mois » : jamais coupés en fin de ligne (le 17/12, « 149 / € pour six mois »
+    et « 150 / € » tombaient sur deux lignes). Posé sur tout ce que ce module écrit. */
+export const nb = (s) => String(s).replace(/(\d) (€|mois\b)/g, "$1\u00a0$2");
+
 /** Vrai tant que l'offre court. `t` permet d'essayer une autre heure. */
 export const offreNoel = (t = Date.now()) => t < FIN;
 
@@ -58,12 +62,12 @@ export const OFFRES_NOEL = [
 /** L'économie, qui doit SAUTER aux yeux (Eddy, 15/12) : un tampon rouge
     « −101 € », et dessous, en italique, ce que ça fait par mois. */
 export const ecoNoel = (o) =>
-  `<span class="bn-eco" aria-hidden="true"><b>−${o.barre - o.prix} €</b><i>${o.mois}</i></span>`;
+  nb(`<span class="bn-eco" aria-hidden="true"><b>−${o.barre - o.prix} €</b><i>${o.mois}</i></span>`);
 
 /** Le prix tel qu'on le voit (149, « € » en exposant, 250 barré) et tel
     qu'on l'entend : un lecteur d'écran dit « 149 euros au lieu de 250 euros ». */
-export const prixNoel = (o) =>
-  `<span class="bn-prix"><span class="bn-prix__vu" aria-hidden="true"><b>${o.prix}</b><i>€</i><s>${o.barre} €</s></span><span class="sr-only">${o.prix} euros au lieu de ${o.barre} euros</span></span>`;
+export const prixNoel = (o) => nb(
+  `<span class="bn-prix"><span class="bn-prix__vu" aria-hidden="true"><b>${o.prix}</b><i>€</i><s>${o.barre} €</s></span><span class="sr-only">${o.prix} euros au lieu de ${o.barre} euros</span></span>`);
 
 /* Le compte des jours, au calendrier de Paris : « J-17 » le 14 décembre,
    « dernier jour » le 31. */
@@ -100,13 +104,13 @@ document.addEventListener("DOMContentLoaded",function(){var p=new Intl.DateTimeF
     la bande qu'on détache d'un carnet de billets. */
 export function bandeNoel() {
   const [six, trois] = OFFRES_NOEL;
-  return `<div class="bn-bande" data-noel-seul role="region" aria-label="Offres de Noël">`
+  return nb(`<div class="bn-bande" data-noel-seul role="region" aria-label="Offres de Noël">`
     + `<a class="bn-bande__lien" href="${lienNoel("bandeau")}">`
     + `<span class="bn-etoile" aria-hidden="true"></span>`
     + `<span class="bn-bande__long">Noël à Portet-sur-Garonne · <b>6 mois 149 €</b> <s aria-hidden="true">250 €</s><span class="sr-only"> au lieu de 250 €</span> · <b>3 mois 99 €</b> <s aria-hidden="true">150 €</s><span class="sr-only"> au lieu de 150 €</span> · badge et inscription compris</span>`
-    + `<span class="bn-bande__court">Noël · <b>6 mois ${six.prix} €</b> <s aria-hidden="true">${six.barre} €</s><span class="sr-only"> au lieu de ${six.barre} €, ou 3 mois à ${trois.prix} €</span></span>`
+    + `<span class="bn-bande__court"><span class="bn-bande__noel">Noël · </span><b>6 mois ${six.prix} €</b> <s aria-hidden="true">${six.barre} €</s><span class="sr-only"> au lieu de ${six.barre} €, ou 3 mois à ${trois.prix} €</span></span>`
     + `<span class="bn-bande__j bn-bande__j--chrono" data-noel-chrono>jusqu’au 31/12</span><span class="bn-bande__go" aria-hidden="true">→</span></a>`
-    + `<button class="bn-bande__x" type="button" aria-label="Fermer le bandeau des offres de Noël"><span aria-hidden="true">✕</span></button></div>`;
+    + `<button class="bn-bande__x" type="button" aria-label="Fermer le bandeau des offres de Noël"><span aria-hidden="true">✕</span></button></div>`);
 }
 
 /** LE BILLET DE NOËL. Même silhouette que les billets d'or (bord déchiré,
@@ -117,7 +121,7 @@ export function bandeNoel() {
 export function billetNoel(ou, { support = "piege", txt = "", affiche = false, compact = false } = {}) {
   const prix = OFFRES_NOEL.map((o) => `<span class="bn-offre"><span class="bn-offre__d">${o.duree}</span>${prixNoel(o)}${ecoNoel(o)}</span>`).join("");
   const lu = "Offres de Noël, jusqu’au 31 décembre : 6 mois à 149 euros au lieu de 250, ou 3 mois à 99 euros au lieu de 150, badge et frais d’inscription inclus. Ouvre la page de Noël de la boutique.";
-  return `<a class="billet billet--noel${affiche ? " billet--affiche" : ""}${compact ? " billet--compact" : ""}" data-noel-seul href="${lienNoel(support, ou)}" target="_blank" rel="noopener" aria-label="${lu}">`
+  return nb(`<a class="billet billet--noel${affiche ? " billet--affiche" : ""}${compact ? " billet--compact" : ""}" data-noel-seul href="${lienNoel(support, ou)}" target="_blank" rel="noopener" aria-label="${lu}">`
     + (affiche ? `<span class="bn-affiche" aria-hidden="true"><img src="/noel/ring-sapin-1200.webp" width="1200" height="622" alt="" loading="lazy" decoding="async" /></span>` : "")
     + `<span class="billet__corps">`
     + `<span class="billet__sur"><span class="bn-etoile" aria-hidden="true"></span>Le billet de Noël ·&nbsp;<span class="bn-chrono" data-noel-chrono>jusqu’au 31/12</span></span>`
@@ -130,7 +134,7 @@ export function billetNoel(ou, { support = "piege", txt = "", affiche = false, c
     + `<span class="bn-mentions"><span class="billet__mention">5 salles</span><span class="billet__mention">Cours illimités</span><span class="billet__mention">Rien de prélevé ensuite</span></span>`
     + `<span class="billet__go">${BOUTON_NOEL} <i>→</i></span>`
     + `<span class="billet__serie">BCP · HIVER 26 · N° 14900 / 9900</span>`
-    + `</span></a>`;
+    + `</span></a>`);
 }
 
 /** Deux offres en JSON-LD, rattachées à la salle (#localbusiness). Posées
@@ -159,7 +163,7 @@ export function jsonLdNoel() {
     tête du menu et des deux abonnements du pied de page. Rien après l'heure. */
 export function navNoel(ou) {
   if (!offreNoel()) return "";
-  if (ou === "pilule") return `<a class="btn btn--noel-pilule" data-noel-seul href="${lienNoel("nav", "pilule")}" target="_blank" rel="noopener" aria-label="Offre de Noël : 6 mois à 149 € au lieu de 250 €, 101 € de moins, jusqu’au 31 décembre"><span class="bn-etoile" aria-hidden="true"></span><span class="long">Noël · 6 mois </span><b>149 €</b><s>250 €</s><em class="bn-pilule__eco">−101 €</em></a>`;
+  if (ou === "pilule" || ou === "pied" || ou === "menu") return `<a class="btn btn--noel-pilule${ou === "pilule" ? "" : " btn--noel-pilule-" + ou}" data-noel-seul href="${lienNoel(ou === "pied" ? "piege" : "nav", ou)}" target="_blank" rel="noopener" aria-label="Offre de Noël : 6 mois à 149 € au lieu de 250 €, 101 € de moins, jusqu’au 31 décembre"><span class="bn-etoile" aria-hidden="true"></span><span class="long">Noël · 6 mois </span><b>149 €</b><s>250 €</s><em class="bn-pilule__eco">−101 €</em></a>`;
   return ou === "barre"
     ? `<a class="nav__noel" data-noel-seul href="${lienNoel("nav", "barre")}" target="_blank" rel="noopener" aria-label="Offres de Noël : 6 mois à 149 €, 3 mois à 99 €"><span class="bn-etoile" aria-hidden="true"></span>Noël</a>`
     : `<a class="btn btn--noel-nuit" data-noel-seul href="${lienNoel(ou === "pied" ? "piege" : "nav", ou)}" target="_blank" rel="noopener" aria-label="Offres de Noël : 6 mois à 149 € au lieu de 250 €, 3 mois à 99 € au lieu de 150 €, badge et frais d’inscription inclus"><span class="bn-etoile" aria-hidden="true"></span>Noël · 149<small>€</small> / 99<small>€</small></a>`;
@@ -170,3 +174,103 @@ export const REPONSE_NOEL =
   "Jusqu’au 31 décembre à 23 h 59, deux offres de Noël : 6 mois à 149 € au lieu de 250 €, ou 3 mois à 99 € au lieu de 150 €. " +
   "Le badge et les frais d’inscription sont inclus, et rien n’est prélevé ensuite. Tous les cours des 5 salles Boxing Center, dont Portet. " +
   "Paiement par carte en une fois ou en 3x sans frais, ou PayPal. Ça s’offre aussi : l’inscription se fait au nom de la personne, qui récupère son badge à l’accueil.";
+/* ===================== SAISON SEULE, PARTOUT (17 décembre) =====================
+   Eddy, le 17, deux captures à l'appui : « the 36 and 44 offers are still
+   there ». Le 15, la barre et le héros ne vendaient plus que Noël ; la
+   grille des tarifs, les billets d'or, les boutons du pied et des blocs de
+   fin, les phrases de vente vendaient encore l'étudiant et l'adulte.
+   Désormais, pendant Noël, AUCUNE offre courante ne se montre. Elle reste
+   dans le HTML — [data-hors-noel], .billets, .btn--saison — : noel.css la
+   cache tant que html[data-noel] est posé, elle revient seule à minuit le
+   31, et un robot qui ne joue pas le CSS lit les deux. À sa place, la même
+   chose dans la matière de Noël. */
+
+/* Le prix d'UNE séance, au rythme du visiteur : six mois font 26 semaines,
+   trois en font 13. Un calcul, pas une promesse : la ligne dit « tu viens
+   3× par semaine », et c'est le visiteur qui change le rythme. */
+const SEMAINES = { "noel-6": 26, "noel-3": 13 };
+export const prixSeance = (o, n) => (o.prix / (SEMAINES[o.cle] * n)).toFixed(2).replace(".", ",");
+const NOTES_TARIF = {
+  "noel-6": "Six mois de cours illimités dans les cinq salles, en un seul paiement : ensuite, plus rien ne part de ton compte.",
+  "noel-3": "Trois mois pour voir si le ring te va : tu paies une fois, il n’y a rien à résilier derrière.",
+};
+
+/** UNE CARTE DE NOËL dans une grille des tarifs : la silhouette des cartes
+    du site, la matière du billet de nuit. Le prix en or, l'économie au
+    tampon rouge, un talon perforé qui porte le bouton imposé et le numéro
+    de série du billet. Et ce qu'aucune carte n'avait : le prix d'une
+    séance, qui suit le rythme qu'on choisit (billet-noel.ts). */
+export function carteTarifNoel(o, ou = "tarifs") { return nb(carteTarifNoelBrute(o, ou)); }
+function carteTarifNoelBrute(o, ou) {
+  const rythmes = [2, 3, 4, 5].map((n) =>
+    `<button type="button" role="radio" aria-checked="${n === 3}" tabindex="${n === 3 ? 0 : -1}" data-rythme="${n}" data-seance="${prixSeance(o, n)}" aria-label="${n} séances par semaine">${n}×</button>`).join("");
+  return `<div class="tarif tarif--noel bn-tarif${o.cle === "noel-6" ? " bn-tarif--roi" : ""}" id="tarif-${o.cle}" data-noel-seul data-reveal>`
+    + `<span class="tarif__badge bn-tarif__badge"><span class="bn-etoile" aria-hidden="true"></span>Offre de Noël</span>`
+    + `<span class="bn-tampon bn-tarif__j" data-noel-j aria-hidden="true">jusqu’au 31/12</span>`
+    + `<span class="tarif__name bn-tarif__nom">${o.duree}</span>`
+    + `<span class="tarif__price bn-tarif__prix">${prixNoel(o)}</span>`
+    + ecoNoel(o)
+    + `<p class="tarif__note bn-tarif__note">${NOTES_TARIF[o.cle]} ${INCLUS}.</p>`
+    + `<div class="bn-seance"><span class="bn-seance__l">Tu viens</span><span class="bn-seance__r" role="radiogroup" aria-label="Séances par semaine">${rythmes}</span><span class="bn-seance__l">par semaine</span><output class="bn-seance__p" aria-live="polite"><b>${prixSeance(o, 3)} €</b> la séance</output></div>`
+    + `<span class="bn-tarif__talon"><a class="bn-tarif__go" href="${lienNoel("grille", `${ou}-${o.cle}`)}" target="_blank" rel="noopener">${BOUTON_NOEL} <i aria-hidden="true">→</i></a><span class="billet__serie" aria-hidden="true">BCP · HIVER 26 · N° ${o.serie}</span></span>`
+    + `</div>`;
+}
+
+/** La carte Comptant pendant Noël : ses trois et six mois sont au prix de
+    Noël, elle ne garde donc que l'année. */
+export const carteComptantNoel = (href) => nb(
+  `<div class="tarif bn-tarif--an" id="tarif-comptant-noel" data-noel-seul data-reveal>`
+  + `<span class="tarif__name">Comptant · 12 mois</span>`
+  + `<span class="tarif__price">400€<small> l’année, réglée en une fois</small></span>`
+  + `<p class="tarif__note">Trois ou six mois ? Jusqu’au 31 décembre, ils passent au prix de Noël : 99 € et 149 €, badge et inscription compris.</p>`
+  + `<a class="btn btn--ghost tarif__cta" href="${href}" target="_blank" rel="noopener">Voir la formule à l’année</a>`
+  + `</div>`);
+
+/** Les cartes courantes qui s'effacent pendant Noël (le reste — enfants,
+    baby boxe — ne vend pas la même chose et reste). */
+export const TARIFS_HORS_NOEL = ["Étudiants", "Adulte", "Comptant"];
+
+/** La grille pendant Noël : les deux cartes de nuit d'abord, puis la carte
+    Comptant réduite à l'année (sauf sur les pages de discipline). */
+export function cartesNoelGrille(ou, comptantHref = "") {
+  if (!offreNoel()) return "";
+  return OFFRES_NOEL.map((o) => carteTarifNoel(o, ou)).join("") + (comptantHref ? carteComptantNoel(comptantHref) : "");
+}
+
+/** Le bouton de Noël des blocs de fin : l'or du billet, l'étoile, le texte imposé. */
+export const boutonNoel = (support, ou) =>
+  `<a class="btn bn-go" data-noel-seul href="${lienNoel(support, ou)}" target="_blank" rel="noopener"><span class="bn-etoile" aria-hidden="true"></span>${BOUTON_NOEL} <i aria-hidden="true">→</i></a>`;
+
+/* LES PHRASES DE VENTE, PAGE PAR PAGE. Chaque phrase qui vendait 36,99 € /
+   44,99 € reçoit sa sœur de Noël, écrite pour SA page : aucune suite de
+   sept mots ne passe d'une page à l'autre.
+     [page, morceau exact du HTML, phrase de Noël, mode]
+   « remplace » : la phrase courante se cache pendant Noël, celle de Noël
+   prend sa place (même balise, mêmes styles).
+   « devant » / « apres » : la phrase de Noël s'ajoute ; la courante reste
+   (une réponse de FAQ dit aussi ce qui reprend le 1er janvier). */
+export const PHRASES_NOEL = [
+  ["home", "L’étudiant paie 36,99 € sur présentation de sa carte",
+    "Six mois ou trois, toutes les disciplines des cinq salles, le badge et l’inscription compris. L’offre tombe le 31 décembre à minuit.", "remplace"],
+  ["home", "Première fois ? Compte <strong>36,99 €",
+    "Première fois ? Jusqu’au 31 décembre, compte <strong>149 € pour six mois ou 99 € pour trois</strong>, réglés en une seule fois, badge d’accès et frais d’inscription compris : rien n’est prélevé ensuite.", "remplace"],
+  ["home", "Sans engagement, il coûte 36,99 €",
+    "Jusqu’au 31 décembre, deux offres de Noël passent devant : 149 € les six mois, 99 € les trois, badge et inscription compris.", "devant"],
+  ["home", "<strong>36,99 €</strong> avec ta carte étudiante",
+    "Six mois à 149 €, trois mois à 99 €, badge et inscription compris : ta place se prend avant le 31 décembre à minuit.", "remplace"],
+  ["tarifs", "L’abonnement sans engagement : 36,99 €",
+    "Jusqu’au 31 décembre, celle de Noël : 149 € pour six mois ou 99 € pour trois, payés une fois, badge compris.", "devant"],
+  ["premiere-seance", "Après l’essai, l’abonnement se prend sans engagement",
+    "Après l’essai, l’offre de Noël court jusqu’au 31 décembre : <strong>149 € pour six mois</strong>, <strong>99 € pour trois</strong>, badge et inscription compris, en un seul paiement.", "remplace"],
+  ["activites", "Un seul abonnement ouvre les neuf : 36,99 €",
+    "Les neuf tiennent dans la même offre de Noël : 149 € les six mois ou 99 € les trois, jusqu’au 31 décembre.", "remplace"],
+  ["club-de-boxe-portet", "Sans engagement, toutes les 4 semaines : 36,99 €",
+    "Jusqu’au 31 décembre, l’offre de Noël ouvre six mois de cours pour 149 € ou trois pour 99 €, badge et inscription compris.", "devant"],
+  ["club-de-boxe-portet", "36,99 € en étudiant, 44,99 € en adulte, toutes les 4 semaines et sans engagement. Apporte",
+    "Jusqu’au 31 décembre, 149 € ouvrent six mois de cours au 61 route d’Espagne, et 99 € en ouvrent trois. Apporte une tenue de sport : le reste, l’équipe s’en charge.", "remplace"],
+  ["about", "sans engagement (36,99 € toutes les 4 semaines en étudiant",
+    "Jusqu’au 31 décembre, les cinq salles s’ouvrent aussi avec l’offre de Noël : 149 € pour six mois, 99 € pour trois.", "apres"],
+];
+/* Sur les neuf pages de discipline, la ligne « Tarifs » de la fiche pratique. */
+export const TARIFS_DD_NOEL = nb(
+  "Offres de Noël, jusqu’au 31/12 : 6 mois 149 € au lieu de 250 € · 3 mois 99 € au lieu de 150 € · badge et frais d’inscription inclus. <a href=\"/tarifs/#tarif-noel-6\">Les deux offres →</a>");

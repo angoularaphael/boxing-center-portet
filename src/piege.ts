@@ -130,7 +130,10 @@ export function mountPiege(): void {
      soir du 31, elle redevient d'elle-même la plaque d'or. */
   let passages = 0;
   const retourner = () => {
-    if (!el.classList.contains("plaque--noel") || el.matches(":hover, :focus-within")) return;
+    /* SAISON SEULE (17/12) : la face d'or (étudiant, adulte) ne revient plus
+       avant minuit le 31 ; le reflet passe, la nuit reste. */
+    if (el.classList.contains("plaque--noel")) return;
+    if (el.matches(":hover, :focus-within")) return;
     passages++;
     const nuit = el.dataset.face === "nuit";
     if (nuit ? passages < 2 : passages < 1) return;

@@ -16,6 +16,7 @@ import { prixHtml } from "./prix.mjs";
 import { mountEmbersOnPageHead } from "./three/embers";
 import { initChatbot } from "./chatbot/widget";
 import { monterNoel, armerBilletNoel, comptesNoel } from "./billet-noel";
+import { cartesNoelGrille, TARIFS_HORS_NOEL } from "./noel.mjs";
 import { injectSchema } from "./seo";
 import { imgAttrs, initLazyBackgrounds, optUrl } from "./img";
 import { liteMode } from "./net";
@@ -154,9 +155,9 @@ function renderHomeGrids() {
 
   const tarifs = document.getElementById("tarifs-grid");
   if (tarifs) {
-    tarifs.innerHTML = TARIFS.map(
+    tarifs.innerHTML = cartesNoelGrille("home", (TARIFS as any[]).find((t) => t.name === "Comptant")?.href || "") + TARIFS.map(
       (t: any) => `
-      <div class="tarif ${t.feature ? "tarif--feature" : ""}" id="${ancreTarif(t.name)}" data-reveal>
+      <div class="tarif ${t.feature ? "tarif--feature" : ""}" id="${ancreTarif(t.name)}"${TARIFS_HORS_NOEL.includes(t.name) ? " data-hors-noel" : ""} data-reveal>
         ${t.badge ? `<span class="tarif__badge">${t.badge}</span>` : t.feature ? '<span class="tarif__badge">Le plus choisi</span>' : ""}
         <span class="tarif__name">${t.name}</span>
         <span class="tarif__price">${prixHtml(t.price)}<small> ${t.unit}</small></span>

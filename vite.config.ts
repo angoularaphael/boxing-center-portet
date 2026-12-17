@@ -4,7 +4,7 @@ import { readFileSync } from "fs";
 import { roleHtml } from "./src/role-liens.mjs";
 import { NAV, PIED_INFOS } from "./src/nav.mjs";
 import { prixHtml, prixSchema } from "./src/prix.mjs";
-import { offreNoel, teteNoel, bandeNoel, billetNoel, jsonLdNoel, navNoel, lienNoel } from "./src/noel.mjs";
+import { offreNoel, teteNoel, bandeNoel, billetNoel, jsonLdNoel, navNoel, lienNoel, cartesNoelGrille, boutonNoel, PHRASES_NOEL, TARIFS_DD_NOEL, TARIFS_HORS_NOEL, nb } from "./src/noel.mjs";
 
 const page = (p: string) => resolve(__dirname, p);
 
@@ -145,7 +145,7 @@ function seoBakePlugin() {
             const cta = t.href
               ? `<a class="btn ${t.feature ? "btn--primary" : "btn--ghost"} tarif__cta" href="${esc(t.href)}" target="_blank" rel="noopener">${esc(t.cta || "Je choisis cette formule")}</a>`
               : "";
-            return `<div class="tarif ${t.feature ? "tarif--feature" : ""}" id="${ancre(t.name)}" data-reveal>${badge}`
+            return `<div class="tarif ${t.feature ? "tarif--feature" : ""}" id="${ancre(t.name)}"${TARIFS_HORS_NOEL.includes(t.name) ? " data-hors-noel" : ""} data-reveal>${badge}`
               + `<span class="tarif__name">${esc(t.name)}</span>`
               + `<span class="tarif__price">${prixHtml(t.price, esc)}<small> ${esc(t.unit || "")}</small></span>`
               + `<p class="tarif__note">${esc(t.note || "")}</p>${cta}</div>`;
@@ -228,7 +228,7 @@ function seoBakePlugin() {
           ["https://boutique.boxingcenter.fr/inscription?product=etudiants-4-semaines&utm_source=boxing-center-portet.fr&utm_medium=lien&utm_campaign=noel-2026", "Étudiant — 36,99 € toutes les 4 semaines, sans engagement, carte étudiante requise"],
           ["https://boutique.boxingcenter.fr/inscription?product=44-99-4-semaines&utm_source=boxing-center-portet.fr&utm_medium=lien&utm_campaign=noel-2026", "Adulte — 44,99 € toutes les 4 semaines, sans engagement"],
         ];
-        const liensOffres = OFFRES.map(([h, t]) => `<a href="${h}" rel="noopener">${t}</a>`).join("");
+        const liensOffres = OFFRES.map(([h, t]) => `<a href="${h}" rel="noopener" data-hors-noel>${t}</a>`).join("");
         /* les sites de proximité, dans le pied CUIT aussi : c'est lui que lisent les robots */
         const PROCHES: { ville: string; url: string }[] = JSON.parse(readFileSync(page("src/proches.json"), "utf8"));
         const footerStatique = `<div id="site-footer"><footer class="footer"><div class="wrap">
@@ -411,6 +411,56 @@ const ENCARTS_NOEL: Record<string, { txt: string; amorce?: string }> = {
   activites: { txt: "Boxe anglaise, kick-boxing, MMA, grappling, lady boxing : tous les cours adultes des cinq salles." },
   "premiere-seance": { txt: "Une première séance, puis six mois de cours sans un prélèvement de plus." },
 };
+/* SAISON SEULE, PARTOUT (17/12, src/noel.mjs) — sur chaque page, ce qui
+   vend encore l'étudiant et l'adulte reçoit sa version de Noël, et se
+   marque [data-hors-noel] pour s'effacer jusqu'au 31 à minuit. */
+const H2_RING_NOEL = `<span aria-hidden="true">149<small class="cts">€</small> ou 99<small class="cts">€</small>.</span><span class="sr-only">149 € ou 99 €.</span> <span class="tint">Payés une fois.</span>`;
+function phraseNoel(html: string, morceau: string, noel: string, mode: string, cle: string): string {
+  noel = nb(noel);
+  /* les espaces insécables (36,99 € des pages générées) comptent comme des espaces : même longueur, mêmes positions */
+  const i = html.replace(/[\u00a0\u202f]/g, " ").indexOf(morceau.replace(/[\u00a0\u202f]/g, " "));
+  if (i < 0) { console.warn(`[bcp-noel] ${cle} : phrase introuvable « ${morceau.slice(0, 48)} »`); return html; }
+  const ouvertures = [...html.slice(0, i).matchAll(/<(p|h2|dd)\b[^>]*>/g)];
+  const o = ouvertures[ouvertures.length - 1];
+  if (!o || o.index === undefined) return html;
+  const tag = o[1], debut = o.index, finOuv = debut + o[0].length, fin = html.indexOf(`</${tag}>`, i);
+  if (fin < 0) return html;
+  if (mode === "devant") return html.slice(0, finOuv) + `<span class="bn-phrase" data-noel-seul>${noel}</span> ` + html.slice(finOuv);
+  if (mode === "apres") return html.slice(0, fin) + ` <span class="bn-phrase" data-noel-seul>${noel}</span>` + html.slice(fin);
+  const marquee = o[0].replace(/^<(\w+)/, "<$1 data-hors-noel");
+  let soeur = o[0].replace(/\s(data-trophee-remplace|data-hors-noel)(="")?/g, "");
+  soeur = /class="/.test(soeur) ? soeur.replace(/class="([^"]*)"/, 'class="$1 bn-phrase"') : soeur.replace(/^<(\w+)/, '<$1 class="bn-phrase"');
+  soeur = soeur.replace(/^<(\w+)/, "<$1 data-noel-seul");
+  const apres = fin + tag.length + 3;
+  return html.slice(0, debut) + marquee + html.slice(finOuv, apres) + soeur + noel + `</${tag}>` + html.slice(apres);
+}
+function saisonSeule(html: string, key: string): string {
+  for (const [cle, morceau, noel, mode] of PHRASES_NOEL) if (cle === key) html = phraseNoel(html, morceau, noel, mode, cle);
+  if (key === "home") html = phraseNoel(html, '36<small class="cts">€99</small> ou 44<small class="cts">€99</small>', H2_RING_NOEL, "remplace", key);
+  /* /tarifs/ : l'amorce qui annonçait la paire d'or */
+  html = html.replace('<p class="amorce">Pour commencer, deux abonnements', '<p class="amorce" data-hors-noel>Pour commencer, deux abonnements');
+  /* les blocs de fin : le bouton de Noël devant les deux boutons d'or (cachés jusqu'au 31) */
+  for (let pos = 0; ;) {
+    const c = html.indexOf('<div class="cta-block', pos);
+    if (c < 0) break;
+    const s = html.indexOf("</section>", c), b = html.indexOf('<a class="btn btn--saison"', c);
+    if (b > 0 && (s < 0 || b < s)) { const ins = boutonNoel("cta", key); html = html.slice(0, b) + ins + html.slice(b); pos = b + ins.length + 20; }
+    else pos = c + 20;
+  }
+  /* les pages de discipline : la ligne « Tarifs » de la fiche, les boutons vers les tarifs, la grille */
+  html = html.replace(/<dd>Étudiants : 36,99[\s\u00a0]€[\s\S]*?<\/dd>/, (m) => m.replace("<dd>", "<dd data-hors-noel>") + `<dd class="bn-phrase" data-noel-seul>${TARIFS_DD_NOEL}</dd>`);
+  html = html.split('<a class="btn btn--primary" href="/tarifs/#tarif-etudiants">Voir les tarifs étudiant et adulte</a>')
+    .join('<a class="btn bn-go" data-noel-seul href="/tarifs/#tarif-noel-6"><span class="bn-etoile" aria-hidden="true"></span>Voir les offres de Noël</a><a class="btn btn--primary" data-hors-noel href="/tarifs/#tarif-etudiants">Voir les tarifs étudiant et adulte</a>');
+  html = html.replace(/(<div class="tarifs dp-tarifs"[^>]*>)/, (m) => m + cartesNoelGrille(key));
+  html = html.replace(/<a class="tarif( tarif--feature)?" href="\/tarifs\/#tarif-(etudiants|adulte|comptant)"/g, (m) => m.replace("<a ", "<a data-hors-noel "));
+  /* l'accueil et /tarifs/ : la grille cuite par seoBakePlugin */
+  if (/<div class="tarifs" id="tarifs-grid"/.test(html)) {
+    let comptant = "";
+    try { comptant = (JSON.parse(readFileSync(page("src/content.json"), "utf8")).tarifs || []).find((t: { name: string }) => t.name === "Comptant")?.href || ""; } catch { /* rien */ }
+    html = html.replace(/(<div class="tarifs" id="tarifs-grid"[^>]*>)/, (m) => m + cartesNoelGrille(key, comptant));
+  }
+  return html;
+}
 function noelBakePlugin() {
   return {
     name: "bcp-noel",
@@ -450,7 +500,7 @@ function noelBakePlugin() {
         html = html.replace('<div class="nav__links">', `<div class="nav__links">${navNoel("barre")}`);
         html = html.replace('<nav class="footer-offres" aria-label="Nos offres">',
           `<nav class="footer-offres" aria-label="Nos offres"><a href="${lienNoel("piege", "pied")}" rel="noopener" data-noel-seul>Noël, jusqu’au 31 décembre — 6 mois à 149 € au lieu de 250 €, 3 mois à 99 € au lieu de 150 €, badge et frais d’inscription inclus</a>`);
-        return html;
+        return saisonSeule(html, key);
       },
     },
   };

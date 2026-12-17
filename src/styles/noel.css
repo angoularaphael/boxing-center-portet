@@ -409,3 +409,126 @@ dialog.bn-pop { width: min(880px, calc(100vw - 32px)); }
 /* l'étoile de demain répond à celle d'aujourd'hui (Eddy, 16/12) : même souffle, un temps plus tard, un peu plus petite */
 .bp-constellation i.is-demain { width: 11px; height: 11px; background: #ffe2a0; animation: bpJour 1.8s ease-in-out .9s infinite; }
 @media (prefers-reduced-motion: reduce) { .bp-constellation i.is-demain { animation: none; } }
+/* =====================================================================
+   SAISON SEULE, PARTOUT (Eddy, 17/12 : « the 36 and 44 offers are still
+   there »). Jusqu'au 31 à minuit, aucune offre courante ne se montre :
+   billets d'or, boutons Étudiant / Adulte, cartes et phrases marquées
+   [data-hors-noel]. Cachées, pas retirées : à minuit, html[data-noel]
+   tombe et elles reviennent seules.
+   ===================================================================== */
+html[data-noel] .billets,
+html[data-noel] .btn--saison,
+html[data-noel] [data-hors-noel] { display: none !important; }
+
+/* le bouton de Noël des blocs de fin et des pages de discipline : l'or du billet */
+.btn.bn-go { display: inline-flex; align-items: center; justify-content: center; gap: .55ch; min-height: 48px; padding: .85rem 1.4rem;
+  border: 0; border-radius: 999px; background: linear-gradient(135deg, #ffd968, #f2b24a 55%, #d9a441); color: #17110a;
+  font: 700 .9rem/1.15 var(--font-body); letter-spacing: .02em; text-decoration: none; white-space: normal;
+  box-shadow: 0 0 0 1px rgba(255,232,160,.6) inset, 0 8px 26px rgba(242,178,74,.3); }
+.btn.bn-go i { font-style: normal; transition: transform .25s var(--ease-out); }
+.btn.bn-go:hover { filter: brightness(1.06); color: #17110a; }
+.btn.bn-go:hover i { transform: translateX(4px); }
+.btn.bn-go:focus-visible { outline: 3px solid var(--fg, #fff); outline-offset: 3px; }
+.bn-go .bn-etoile, .bn-tarif__badge .bn-etoile { background: #17110a; }
+
+/* la phrase de Noël : le texte du site, l'or en soulignement (lisible en thème clair comme en sombre) */
+.bn-phrase strong { color: inherit; font-weight: 700; text-decoration: underline; text-decoration-color: var(--bn-or);
+  text-decoration-thickness: 2px; text-underline-offset: .2em; }
+details .bn-phrase, .faq-list .bn-phrase { font-weight: 600; color: var(--fg); }
+details .bn-phrase::before, .faq-list .bn-phrase::before { content: ""; display: inline-block; width: .8em; height: .8em; margin-right: .4em; vertical-align: -.05em;
+  background: linear-gradient(160deg, var(--bn-or-hi), var(--bn-or) 55%, #c98a2a);
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); }
+
+/* ============ LES CARTES DE NOËL DE LA GRILLE DES TARIFS ============
+   La silhouette des cartes du site, la matière du billet de nuit : le prix
+   en or et en très grand, l'économie au tampon rouge, un talon perforé
+   (pointillé, deux encoches) qui porte le bouton imposé et le numéro de
+   série. Et le prix d'une séance, qui suit le rythme qu'on choisit. */
+.tarif.bn-tarif { color: var(--bn-encre); border: 0; padding: 2rem clamp(1.2rem, 2.4vw, 2rem) 0; gap: .45rem;
+  background:
+    radial-gradient(90% 70% at 100% 0%, rgba(242,178,74,.2), transparent 60%),
+    radial-gradient(70% 60% at 0% 100%, rgba(232,0,28,.1), transparent 62%),
+    linear-gradient(165deg, #16264a 0%, var(--bn-nuit-2) 46%, var(--bn-nuit) 100%);
+  box-shadow: 0 0 0 1px rgba(242,178,74,.62) inset, 0 1px 0 rgba(255,226,160,.35) inset, 0 18px 50px rgba(5,9,20,.45), 0 0 70px rgba(242,178,74,.12); }
+.tarif.bn-tarif:hover { box-shadow: 0 0 0 1px rgba(255,226,160,.85) inset, 0 1px 0 rgba(255,226,160,.45) inset, 0 24px 60px rgba(5,9,20,.55), 0 0 90px rgba(242,178,74,.22); }
+.tarif.bn-tarif:target, .tarif.bn-tarif.tarif--vise { box-shadow: 0 0 0 2px var(--bn-or) inset, 0 0 0 6px rgba(242,178,74,.18); }
+.bn-tarif__badge { display: inline-flex; align-items: center; background: linear-gradient(135deg, #ffe08f, var(--bn-or) 60%, #c98a1c); color: #17110a; font-weight: 700; }
+.bn-tarif__j { position: absolute; top: 16px; right: 16px; }
+.bn-tarif__nom { color: var(--bn-or); font: 700 .78rem/1 var(--font-mono); letter-spacing: .2em; text-transform: uppercase; margin-top: .2rem; }
+.bn-tarif__prix { margin: .1rem 0 0; }
+.bn-tarif__prix .bn-prix b { font-size: clamp(4rem, 6.6vw, 6.2rem); }
+.bn-tarif--roi .bn-tarif__prix .bn-prix b { font-size: clamp(4.6rem, 8.4vw, 7.6rem); }
+.bn-tarif__prix .bn-prix i { font-size: clamp(1.3rem, 2.2vw, 2.1rem); }
+.bn-tarif__prix .bn-prix s { font-size: 1.05rem; margin-left: .55em; }
+.bn-tarif .bn-eco { margin-top: .1rem; }
+.bn-tarif .bn-eco b { font-size: 1.3rem; padding: .34rem .62rem .28rem; }
+.bn-tarif .bn-eco i { font-size: .98rem; }
+.bn-tarif__note { color: rgba(246,234,210,.82); margin-top: .5rem; font-size: .92rem; line-height: 1.5; }
+/* le prix d'une séance : on choisit son rythme, le chiffre suit */
+.bn-seance { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .55rem; margin-top: .55rem; padding: .75rem .85rem;
+  border-radius: 14px; background: rgba(255,255,255,.04); border: 1px solid rgba(242,178,74,.24); color: rgba(246,234,210,.86); font-size: .86rem; }
+.bn-seance__r { display: inline-flex; gap: 3px; padding: 3px; border-radius: 999px; border: 1px solid rgba(242,178,74,.38); }
+.bn-seance__r button { min-width: 42px; min-height: 40px; padding: 0 .5rem; border-radius: 999px; font: 700 .84rem/1 var(--font-body); color: rgba(246,234,210,.78); }
+.bn-seance__r button:hover { color: #fff; }
+.bn-seance__r button[aria-checked="true"] { background: var(--bn-or); color: #17110a; }
+.bn-seance__r button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.bn-seance__p { flex: 1 1 100%; display: block; color: rgba(246,234,210,.86); }
+.bn-seance__p b { display: inline-block; font: 600 1.7rem/1 var(--font-display); letter-spacing: -.01em; color: #fff3d6; margin-right: .3em; vertical-align: -.08em; }
+.bn-seance__p b.is-neuf { animation: bnNeuf .45s var(--ease-out); }
+@keyframes bnNeuf { from { transform: translateY(-.35em); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .bn-seance__p b.is-neuf { animation: none; } }
+/* le talon : pointillé et deux encoches, comme les billets du site */
+.bn-tarif__talon { position: relative; margin: 1.15rem calc(-1 * clamp(1.2rem, 2.4vw, 2rem)) 0; padding: 1rem clamp(1.2rem, 2.4vw, 2rem) 1.2rem;
+  border-top: 2px dashed rgba(242,178,74,.45); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; }
+.bn-tarif__talon::before, .bn-tarif__talon::after { content: ""; position: absolute; top: -9px; width: 16px; height: 16px; border-radius: 50%; background: var(--bg); }
+.bn-tarif__talon::before { left: -8px; }
+.bn-tarif__talon::after { right: -8px; }
+.bn-tarif__go { display: inline-flex; align-items: center; gap: .5ch; min-height: 46px; padding: .8rem 1.2rem; border-radius: 999px;
+  background: linear-gradient(135deg, #ffd968, #f2b24a 55%, #d9a441); color: #17110a; font: 700 .84rem/1.15 var(--font-body); letter-spacing: .02em;
+  text-decoration: none; box-shadow: 0 0 0 1px rgba(255,232,160,.6) inset, 0 6px 22px rgba(242,178,74,.3); }
+.bn-tarif__go i { font-style: normal; transition: transform .25s var(--ease-out); }
+.bn-tarif__go:hover { filter: brightness(1.06); }
+.bn-tarif__go:hover i { transform: translateX(4px); }
+.bn-tarif__go:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.bn-tarif .billet__serie { color: var(--bn-encre); opacity: .45; }
+/* la carte Comptant de Noël : celle du site, l'année seule */
+.tarif.bn-tarif--an .tarif__price { color: var(--fg); }
+/* LA GRILLE PENDANT NOËL : les deux cartes de nuit en tête, six mois plus large
+   (c'est elle qui fait −101 €) ; dessous, le reste, trois par ligne. */
+html[data-noel] .tarifs:has(> .bn-tarif) { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1.1rem; }
+html[data-noel] .tarifs:has(> .bn-tarif) > .tarif { grid-column: span 4; }
+html[data-noel] .tarifs:has(> .bn-tarif) > .bn-tarif--roi { grid-column: span 7; }
+html[data-noel] .tarifs:has(> .bn-tarif) > .tarif--noel:not(.bn-tarif--roi) { grid-column: span 5; }
+@media (max-width: 1080px) {
+  html[data-noel] .tarifs:has(> .bn-tarif) > .tarif--noel.tarif--noel { grid-column: span 6; }
+}
+@media (max-width: 720px) {
+  html[data-noel] .tarifs:has(> .bn-tarif) { grid-template-columns: minmax(0, 1fr); }
+  html[data-noel] .tarifs:has(> .bn-tarif) > .tarif, html[data-noel] .tarifs:has(> .bn-tarif) > .tarif--noel.tarif--noel { grid-column: auto; }
+  .bn-tarif__prix .bn-prix b, .bn-tarif--roi .bn-tarif__prix .bn-prix b { font-size: clamp(4.2rem, 21vw, 5.6rem); }
+  .bn-tarif__talon { justify-content: center; }
+  .bn-tarif__go { flex: 1 1 100%; justify-content: center; }
+  .bn-tarif .billet__serie { display: none; }
+}
+/* la carte de Noël gagne la ligne entière des pages de discipline sur tablette */
+.dp-tarifs .bn-tarif__note { max-width: 46ch; }
+/* la carte des six mois, large sur ordinateur : le prix d'une séance se range à côté du prix */
+@media (min-width: 1081px) {
+  .tarif.bn-tarif--roi { display: grid; grid-template-columns: minmax(0, 1fr) minmax(14rem, 17rem); column-gap: clamp(1.2rem, 2.4vw, 2.2rem); align-items: start;
+    grid-template-areas: "nom seance" "prix seance" "eco seance" "note note" "talon talon"; }
+  .bn-tarif--roi > .bn-tarif__nom { grid-area: nom; }
+  .bn-tarif--roi > .bn-tarif__prix { grid-area: prix; }
+  .bn-tarif--roi > .bn-eco { grid-area: eco; }
+  .bn-tarif--roi > .bn-tarif__note { grid-area: note; }
+  .bn-tarif--roi > .bn-tarif__talon { grid-area: talon; }
+  .bn-tarif--roi > .bn-seance { grid-area: seance; align-self: center; margin-top: 1.4rem; flex-direction: column; align-items: flex-start; gap: .55rem; }
+  .bn-tarif--roi .bn-seance__p b { font-size: 2.3rem; }
+}
+/* la pilule d'or au pied et dans le menu (17/12) : la même que la barre, en plus grand au pied */
+.footer .btn--noel-pilule { min-height: 52px; padding: .6rem 1.1rem .6rem .9rem; font-size: .95rem; margin-top: .2rem; }
+.footer .btn--noel-pilule b { font-size: 1.3rem; }
+.menu__foot .btn--noel-pilule { margin-top: .6rem; align-self: flex-start; }
+.footer .btn--noel-pilule .long, .menu__foot .btn--noel-pilule .long, .footer .btn--noel-pilule s, .menu__foot .btn--noel-pilule s { display: inline; }
+/* la bande au plus étroit : l'étoile dit Noël, le prix barré reste entier */
+@media (max-width: 420px) { .bn-bande__noel { display: none; } }
+@media (max-width: 420px) { .btn.bn-go { font-size: .82rem; padding-inline: 1rem; } .btn.bn-go .bn-etoile { display: none; } }

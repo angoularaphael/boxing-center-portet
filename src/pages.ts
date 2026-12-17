@@ -1,5 +1,6 @@
 import { ouvreCarte, fermeCarte, voirCarte, ancreTarif } from "./liens-disciplines";
 import { prixHtml } from "./prix.mjs";
+import { cartesNoelGrille, TARIFS_HORS_NOEL } from "./noel.mjs";
 import { DISCIPLINES, TARIFS, PLANNING, PLANNING_MMA, PLANNING_FITNESS, SITE, NETWORK_SALLES } from "./data";
 import { submitLead } from "./chatbot/api";
 import { optUrl } from "./img";
@@ -82,9 +83,9 @@ export function renderPage(page: string | undefined) {
   if (page === "tarifs") {
     const g = el("tarifs-grid");
     if (g)
-      g.innerHTML = TARIFS.map(
+      g.innerHTML = cartesNoelGrille("tarifs", (TARIFS as any[]).find((t) => t.name === "Comptant")?.href || "") + TARIFS.map(
         (t: any) => `
-        <div class="tarif ${t.feature ? "tarif--feature" : ""}" id="${ancreTarif(t.name)}" data-reveal>
+        <div class="tarif ${t.feature ? "tarif--feature" : ""}" id="${ancreTarif(t.name)}"${TARIFS_HORS_NOEL.includes(t.name) ? " data-hors-noel" : ""} data-reveal>
           ${t.badge ? `<span class="tarif__badge">${t.badge}</span>` : t.feature ? '<span class="tarif__badge">Le plus choisi</span>' : ""}
           <span class="tarif__name">${t.name}</span>
           <span class="tarif__price">${prixHtml(t.price)}<small> ${t.unit}</small></span>

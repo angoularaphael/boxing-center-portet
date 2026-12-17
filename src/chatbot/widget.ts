@@ -384,6 +384,11 @@ export function initChatbot() {
         "premiere-seance": ["Bonjour 👋 Moi c’est Gus. Je vois que vous préparez votre première séance.", "Aucun niveau demandé, pas de sparring imposé. Une question ?", ["etudiant", "adulte", "essai"]],
         galerie: ["Bonjour 👋 Moi c’est Gus. Je vois que vous parcourez la galerie.", "600 m², un ring, une cage MMA, 24 sacs. Envie de voir en vrai ?", ["etudiant", "adulte", "disciplines"]],
       };
+      /* SAISON SEULE (17/12) : jusqu'au 31, l'assistant tend Noël, pas l'étudiant ni l'adulte. */
+      if (offreNoel()) {
+        ACCUEILS.tarifs = ["Bonjour 👋 Moi c’est Gus. Je vois que vous comparez les tarifs.", "Jusqu’au 31 décembre, deux offres de Noël : 6 mois à 149 € au lieu de 250 €, ou 3 mois à 99 € au lieu de 150 €, badge et frais d’inscription inclus. Laquelle vous parle ?", ["noel", "comptant"]];
+        for (const k of Object.keys(ACCUEILS)) ACCUEILS[k][2] = [...new Set(ACCUEILS[k][2].map((x) => (x === "etudiant" || x === "adulte" ? "noel" : x)))];
+      }
       const [BONJOUR, suite, wKeys] = ACCUEILS[page] || [
         "Bonjour 👋 Moi c’est Gus. Je suis l’assistant du club.",
         "Horaires, disciplines, tarifs — posez votre question (FR/EN).",
@@ -447,7 +452,7 @@ export function initChatbot() {
       userSay(q);
       hideChips();
       aiHistory.push({ role: "user", content: q }, { role: "assistant", content: REPONSE_NOEL });
-      await botSay(REPONSE_NOEL, 600, resolveActions(["noel", "etudiant", "adulte"]));
+      await botSay(REPONSE_NOEL, 600, resolveActions(["noel"]));
       showChips();
       return;
     }

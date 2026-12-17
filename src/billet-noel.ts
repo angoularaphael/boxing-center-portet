@@ -161,6 +161,33 @@ export function armerBilletNoel(): void {
   addEventListener("scroll", auDefilement, { passive: true });
 }
 
+/* LE PRIX D'UNE SÉANCE (cartes de Noël de la grille, src/noel.mjs) : on
+   choisit son rythme, le prix d'une séance suit. Un seul écouteur pour tout
+   le site (la navigation douce remplace les cartes, pas le document). */
+function choisirRythme(b: HTMLElement): void {
+  const g = b.closest(".bn-seance");
+  if (!g) return;
+  g.querySelectorAll<HTMLElement>("[data-rythme]").forEach((x) => {
+    const oui = x === b;
+    x.setAttribute("aria-checked", String(oui));
+    x.tabIndex = oui ? 0 : -1;
+  });
+  const p = g.querySelector<HTMLElement>(".bn-seance__p b");
+  if (p) { p.textContent = `${b.dataset.seance} €`; p.classList.remove("is-neuf"); void p.offsetWidth; p.classList.add("is-neuf"); }
+}
+document.addEventListener("click", (e) => {
+  const b = (e.target as Element | null)?.closest?.("[data-rythme]") as HTMLElement | null;
+  if (b) choisirRythme(b);
+});
+document.addEventListener("keydown", (e) => {
+  const b = (e.target as Element | null)?.closest?.("[data-rythme]") as HTMLElement | null;
+  if (!b || !/^Arrow(Left|Right|Up|Down)$/.test(e.key)) return;
+  const tous = [...(b.parentElement?.querySelectorAll<HTMLElement>("[data-rythme]") || [])];
+  const i = tous.indexOf(b) + (/Right|Down/.test(e.key) ? 1 : -1);
+  const n = tous[(i + tous.length) % tous.length];
+  choisirRythme(n); n.focus(); e.preventDefault();
+});
+
 /** Une fois, au démarrage : la sortie (ordinateur), et minuit le 31. */
 export function monterNoel(): void {
   if (!offreNoel()) {

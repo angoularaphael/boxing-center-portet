@@ -84,7 +84,8 @@ function footerMarkup() {
           <div style="display:flex;flex-wrap:wrap;gap:.7rem">
             ${navNoel("pied")}${boutonsAbonnements()}
           </div>
-          <p class="muted" style="margin-top:.7rem;font-size:.82rem">Toutes les 4 semaines, tu arrêtes quand tu veux. Le tarif étudiant se prend avec ta carte étudiante.</p>
+          <p class="muted" style="margin-top:.7rem;font-size:.82rem" data-hors-noel>Toutes les 4 semaines, tu arrêtes quand tu veux. Le tarif étudiant se prend avec ta carte étudiante.</p>
+          <p class="muted bn-phrase" style="margin-top:.7rem;font-size:.82rem" data-noel-seul>Jusqu’au 31 décembre, six mois à 149 € ou trois à 99 €, réglés une fois, badge compris.</p>
           <p class="muted" style="margin-top:1rem;font-size:.92rem">Jamais mis de gants ? <a href="/premiere-seance/" style="color:var(--accent)">Ce qui se passe la première fois.</a></p>
         </div>
         <div>
