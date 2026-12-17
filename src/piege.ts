@@ -28,6 +28,7 @@ import { TARIFS } from "./data";
 import { prixLu } from "./prix.mjs";
 import { TROPHEE, tropheeActif, compteTrophee } from "./trophee.mjs";
 import { offreNoel, OFFRES_NOEL, lienNoel } from "./noel.mjs";
+import { monterVitrineNoel } from "./vitrine-noel";
 
 type Tarif = { name?: string; price?: string; href?: string };
 
@@ -123,6 +124,8 @@ export function mountPiege(): void {
     }
   }
   document.body.appendChild(el);
+  /* NOËL (17/12) : le talon grandit en vitrine des deux offres, puis redevient talon (src/vitrine-noel.ts) */
+  if (offreNoel()) monterVitrineNoel(el);
 
   /* LE REFLET RETOURNE LA PLAQUE (Noël seulement) : à mi-passage de la
      lumière, la face change — la nuit tient deux passages, l'or un. Le
